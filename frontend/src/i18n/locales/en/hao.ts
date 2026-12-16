@@ -50,6 +50,12 @@ export default {
       keysTitle: 'API Keys',
       keysSub: 'Copy a key to start calling. Tap Use to see how to connect.',
       purchaseSub: 'Pick an amount or a plan. It is added as soon as payment goes through.',
+      usageTitle: 'Usage',
+      usageSub: 'Every call, what it used and what it cost.',
+      subsTitle: 'My subscriptions',
+      subsSub: 'See how much of each plan you have used and when it ends.',
+      ordersTitle: 'My orders',
+      ordersSub: 'Every payment and its status. Cancel unpaid orders or request a refund.',
     },
     dash: {
       friend: 'friend',
