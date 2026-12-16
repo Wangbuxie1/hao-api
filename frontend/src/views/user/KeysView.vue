@@ -3,38 +3,6 @@
     <TablePageLayout>
       <template #head>
         <HaoPageHead :title="t('hao.page.keysTitle')" :sub="t('hao.page.keysSub')" />
-        <div class="hao-kov" data-test="keys-overview">
-          <div class="hao-kov-item">
-            <span>{{ t('hao.page.keysOvCount') }}</span>
-            <b>{{ pagination.total }}</b>
-          </div>
-          <div class="hao-kov-item">
-            <span>{{ t('hao.page.keysOvActive') }}</span>
-            <b class="is-on">{{ activeKeyCount }}</b>
-          </div>
-          <div class="hao-kov-item">
-            <span>{{ t('hao.page.keysOvToday') }}</span>
-            <b>${{ keysCostSum('today_actual_cost') }}</b>
-          </div>
-          <div class="hao-kov-item">
-            <span>{{ t('hao.page.keysOvTotal') }}</span>
-            <b>${{ keysCostSum('total_actual_cost') }}</b>
-          </div>
-          <button
-            v-if="publicSettings?.api_base_url"
-            type="button"
-            class="hao-kov-url"
-            :title="t('keys.copyToClipboard')"
-            @click="copyBaseUrl"
-          >
-            <span>{{ t('hao.page.keysOvUrl') }}</span>
-            <code>{{ publicSettings.api_base_url }}</code>
-            <em :class="{ 'is-done': baseUrlCopied }">
-              <Icon :name="baseUrlCopied ? 'check' : 'clipboard'" size="sm" />
-              {{ baseUrlCopied ? t('keys.copied') : t('hao.page.keysCopy') }}
-            </em>
-          </button>
-        </div>
       </template>
 
       <template #filters>
@@ -1382,23 +1350,6 @@ const handleSelectionChange = (ids: Array<string | number>) => {
   selectedIds.value = [...new Set(ids.map(Number))].filter((id) => visibleIds.has(id))
 }
 
-// 豪API 二开：表格上方的概览条
-const activeKeyCount = computed(() => apiKeys.value.filter((key) => key.status === 'active').length)
-const keysCostSum = (field: 'today_actual_cost' | 'total_actual_cost') =>
-  apiKeys.value
-    .reduce((sum, key) => sum + (usageStats.value[key.id]?.[field] ?? 0), 0)
-    .toFixed(2)
-const baseUrlCopied = ref(false)
-const copyBaseUrl = async () => {
-  const url = publicSettings.value?.api_base_url
-  if (!url) return
-  const ok = await clipboardCopy(url, t('keys.copied'))
-  if (ok) {
-    baseUrlCopied.value = true
-    setTimeout(() => { baseUrlCopied.value = false }, 1600)
-  }
-}
-
 const handleBulkUpdated = (succeededIds: number[]) => {
   const succeeded = new Set(succeededIds)
   selectedIds.value = selectedIds.value.filter((id) => !succeeded.has(id))
@@ -2155,93 +2106,6 @@ onUnmounted(() => {
 
 <style scoped>
 /* 豪API 二开：API 密钥页表格改良 */
-.hao-kov {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 12px;
-  margin-top: 18px;
-}
-.hao-kov-item,
-.hao-kov-url {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 12px 18px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
-}
-.hao-kov-item {
-  min-width: 112px;
-}
-.hao-kov-item span,
-.hao-kov-url span {
-  font-size: 12px;
-  color: #6e6e73;
-}
-.hao-kov-item b {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #1d1d1f;
-  font-variant-numeric: tabular-nums;
-}
-.hao-kov-item b.is-on {
-  color: #1a7f37;
-}
-.hao-kov-url {
-  flex: 1;
-  min-width: 260px;
-  text-align: left;
-  background: linear-gradient(135deg, #1d1d1f 0%, #2c2c30 100%);
-  border-color: transparent;
-  transition: transform 0.15s ease;
-}
-.hao-kov-url:active {
-  transform: scale(0.99);
-}
-.hao-kov-url span {
-  color: rgba(255, 255, 255, 0.6);
-}
-.hao-kov-url code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 15px;
-  color: #f5f5f7;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.hao-kov-url em {
-  position: absolute;
-  right: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-style: normal;
-  font-weight: 600;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  transition: background 0.2s ease;
-}
-.hao-kov-url {
-  position: relative;
-  padding-right: 96px;
-}
-.hao-kov-url:hover em {
-  background: #0071e3;
-}
-.hao-kov-url em.is-done {
-  background: #1a7f37;
-}
-
 .hao-keypill {
   display: inline-flex;
   align-items: center;
