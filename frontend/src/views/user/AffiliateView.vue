@@ -1,6 +1,7 @@
 <template>
   <AppLayout>
-    <div class="space-y-6">
+    <div class="hao-aff space-y-6">
+      <HaoPageHead :title="t('hao.page.affTitle')" :sub="t('hao.page.affSub')" flush />
       <div v-if="loading" class="flex justify-center py-12">
         <div
           class="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent"
@@ -8,41 +9,35 @@
       </div>
 
       <template v-else-if="detail">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="card p-5">
-            <p class="flex items-center gap-1.5 text-sm text-gray-500 dark:text-dark-400">
-              <Icon name="dollar" size="sm" class="text-primary-500" />
-              {{ t('affiliate.stats.rebateRate') }}
-            </p>
-            <p class="mt-2 text-2xl font-semibold text-primary-600 dark:text-primary-400">
-              {{ formattedRebateRate }}<span class="ml-0.5 text-base font-medium">%</span>
-            </p>
-            <p class="mt-1 text-xs text-gray-400 dark:text-dark-500">
-              {{ t('affiliate.stats.rebateRateHint') }}
-            </p>
+        <!-- 豪API 二开：左边返利黑卡，右边三项数据 -->
+        <section class="hao-aff-top">
+          <HaoBlackCard
+            :brand="appStore.siteName"
+            tag="PARTNER"
+            :caption="t('affiliate.stats.availableQuota')"
+            :value="formatCurrency(detail.aff_quota)"
+            :foot="t('affiliate.stats.rebateRate') + ' ' + formattedRebateRate + '%'"
+            :holder="detail.aff_code"
+          />
+          <div class="card hao-aff-stats">
+            <div class="hao-aff-stat">
+              <span>{{ t('affiliate.stats.rebateRate') }}</span>
+              <b class="blue">{{ formattedRebateRate }}<small>%</small></b>
+              <em>{{ t('affiliate.stats.rebateRateHint') }}</em>
+            </div>
+            <div class="hao-aff-stat">
+              <span>{{ t('affiliate.stats.invitedUsers') }}</span>
+              <b>{{ formatCount(detail.aff_count) }}</b>
+            </div>
+            <div class="hao-aff-stat">
+              <span>{{ t('affiliate.stats.totalQuota') }}</span>
+              <b>{{ formatCurrency(detail.aff_history_quota) }}</b>
+              <em v-if="detail.aff_frozen_quota > 0" class="warn">
+                {{ t('affiliate.stats.frozenQuota') }}: {{ formatCurrency(detail.aff_frozen_quota) }}
+              </em>
+            </div>
           </div>
-          <div class="card p-5">
-            <p class="text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.stats.invitedUsers') }}</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">
-              {{ formatCount(detail.aff_count) }}
-            </p>
-          </div>
-          <div class="card p-5">
-            <p class="text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.stats.availableQuota') }}</p>
-            <p class="mt-2 text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
-              {{ formatCurrency(detail.aff_quota) }}
-            </p>
-          </div>
-          <div class="card p-5">
-            <p class="text-sm text-gray-500 dark:text-dark-400">{{ t('affiliate.stats.totalQuota') }}</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900 dark:text-white">
-              {{ formatCurrency(detail.aff_history_quota) }}
-            </p>
-            <p v-if="detail.aff_frozen_quota > 0" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
-              {{ t('affiliate.stats.frozenQuota') }}: {{ formatCurrency(detail.aff_frozen_quota) }}
-            </p>
-          </div>
-        </div>
+        </section>
 
         <div class="card p-6">
           <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ t('affiliate.title') }}</h3>
@@ -72,7 +67,7 @@
             </div>
           </div>
 
-          <div class="mt-5 rounded-xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-900/40 dark:bg-primary-900/20">
+          <div class="hao-aff-tips mt-5 rounded-xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-900/40 dark:bg-primary-900/20">
             <p class="text-sm font-medium text-primary-800 dark:text-primary-200">{{ t('affiliate.tips.title') }}</p>
             <ul class="mt-2 space-y-1 text-sm text-primary-700 dark:text-primary-300">
               <li>1. {{ t('affiliate.tips.line1') }}</li>
@@ -143,6 +138,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import HaoPageHead from '@/components/hao/HaoPageHead.vue'
+import HaoBlackCard from '@/components/hao/HaoBlackCard.vue'
 import Icon from '@/components/icons/Icon.vue'
 import userAPI from '@/api/user'
 import type { UserAffiliateDetail } from '@/types'
@@ -225,3 +222,76 @@ onMounted(() => {
   void loadAffiliateDetail()
 })
 </script>
+
+<style scoped>
+/* 豪API 二开：邀请返利顶部 */
+.hao-aff-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 20px;
+}
+.hao-aff-stats {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 8px 24px;
+}
+.hao-aff-stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--hao-line2, rgba(0, 0, 0, 0.05));
+}
+.hao-aff-stat:last-child {
+  border-bottom: 0;
+}
+.hao-aff-stat span {
+  font-size: 14px;
+  color: var(--hao-mute, #6e6e73);
+}
+.hao-aff-stat b {
+  grid-row: span 2;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--hao-ink, #1d1d1f);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.hao-aff-stat b.blue {
+  color: var(--hao-blue, #0071e3);
+}
+.hao-aff-stat b small {
+  margin-left: 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.hao-aff-stat em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--hao-mute2, #86868b);
+}
+.hao-aff-stat em.warn {
+  color: var(--hao-orange, #c93400);
+}
+.hao-aff-tips {
+  border: 0;
+  background: var(--hao-bg2, #f5f5f7);
+}
+.hao-aff-tips p,
+.hao-aff-tips ul {
+  color: var(--hao-ink, #1d1d1f);
+}
+.hao-aff-tips ul {
+  color: var(--hao-mute, #6e6e73);
+}
+@media (max-width: 1024px) {
+  .hao-aff-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hao-aff-top > :first-child {
+    max-width: 440px;
+  }
+}
+</style>

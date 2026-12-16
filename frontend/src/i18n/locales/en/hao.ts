@@ -56,6 +56,10 @@ export default {
       subsSub: 'See how much of each plan you have used and when it ends.',
       ordersTitle: 'My orders',
       ordersSub: 'Every payment and its status. Cancel unpaid orders or request a refund.',
+      redeemTitle: 'Redeem',
+      redeemSub: 'Enter a code to add balance, concurrency or a plan right away.',
+      affTitle: 'Referrals',
+      affSub: 'Share your invite link, then move the rebate you earn into your balance.',
     },
     dash: {
       friend: 'friend',
