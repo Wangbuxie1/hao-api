@@ -1,6 +1,6 @@
 <template>
   <!-- 豪API 二开：用户端页面大标题（顶栏标题会自动隐藏，避免重复） -->
-  <header class="hao-ph">
+  <header class="hao-ph" :class="{ flush }">
     <div class="hao-ph-text">
       <h1>{{ title }}</h1>
       <p v-if="sub">{{ sub }}</p>
@@ -17,6 +17,8 @@ import { useHaoPageHeadFlag } from '@/composables/useHaoSkin'
 defineProps<{
   title: string
   sub?: string
+  /** 父容器已经有间距时去掉底部外边距 */
+  flush?: boolean
 }>()
 
 useHaoPageHeadFlag()
@@ -31,6 +33,9 @@ useHaoPageHeadFlag()
   gap: 16px 24px;
   margin: 4px 0 24px;
   animation: hao-ph-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hao-ph.flush {
+  margin-bottom: 0;
 }
 .hao-ph-text {
   min-width: 0;

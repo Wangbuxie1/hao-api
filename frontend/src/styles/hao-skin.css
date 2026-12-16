@@ -313,6 +313,21 @@ html.hao-skin .pagination-bar [aria-current='page'] {
   color: #fff;
 }
 
+/* ============ 页面小部件 ============ */
+/* 分段切换（充值/订阅等页面原有的 tab 条） */
+html.hao-skin .hao-seg {
+  background: color-mix(in srgb, var(--hao-ink) 6%, transparent);
+  border-radius: 980px;
+  padding: 4px;
+}
+html.hao-skin .hao-seg > button {
+  border-radius: 980px;
+}
+/* 充值页黑卡 */
+html.hao-skin .hao-pay-card {
+  max-width: 440px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.hao-skin .btn,
   html.hao-skin .card-hover {

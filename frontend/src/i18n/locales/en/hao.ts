@@ -49,6 +49,7 @@ export default {
     page: {
       keysTitle: 'API Keys',
       keysSub: 'Copy a key to start calling. Tap Use to see how to connect.',
+      purchaseSub: 'Pick an amount or a plan. It is added as soon as payment goes through.',
     },
     dash: {
       friend: 'friend',
