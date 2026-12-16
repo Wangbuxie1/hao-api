@@ -119,8 +119,6 @@ export default {
       qRedeemDesc: '用兑换码充值余额',
       qUsage: '使用记录',
       qUsageDesc: '每一笔调用的明细',
-      qBatch: '批量生图助手',
-      qBatchDesc: '复制给 Agent 的任务说明',
       qAffiliate: '邀请返利',
       qAffiliateDesc: '拉豪友一起装',
       qKeys: 'API 密钥',

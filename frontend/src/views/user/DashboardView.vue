@@ -265,7 +265,6 @@ import type { UsageLog, TrendDataPoint, ModelStat, PlatformQuotaItem } from '@/t
 import { getMyPlatformQuotas } from '@/api/user'
 import { formatDateLocalInput, formatRelativeTime } from '@/utils/format'
 import { FeatureFlags, isFeatureFlagEnabled } from '@/utils/featureFlags'
-import { useBatchImageAccess } from '@/composables/useBatchImageAccess'
 
 type Metric = 'tokens' | 'requests' | 'cost'
 type RangeKey = 1 | 7 | 30
@@ -273,7 +272,6 @@ type RangeKey = 1 | 7 | 30
 const { t } = useI18n()
 const authStore = useAuthStore()
 const appStore = useAppStore()
-const { canUseBatchImage, refreshBatchImageAccess } = useBatchImageAccess()
 
 const user = computed(() => authStore.user)
 const isSimple = computed(() => authStore.isSimpleMode)
@@ -606,7 +604,6 @@ function modelMark(model: string): { letter: string; color: string } {
 const ICONS = {
   redeem: ['M3 8h18v13H3z', 'M12 8v13M3 12h18', 'M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z'],
   usage: ['M4 20V10M10 20V4M16 20v-7M22 20H2'],
-  batch: ['M6 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z', 'm21 16-5-5-9 9', 'M9 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z'],
   affiliate: ['M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z', 'M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5', 'M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c2 .8 3.2 2.6 3.6 5.2'],
   keys: ['M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z', 'M11 12 20 3M16 7l3 3M14 9l2 2']
 }
@@ -619,9 +616,6 @@ const quickLinks = computed(() => {
   }
   links.push({ to: '/redeem', title: t('hao.dash.qRedeem'), desc: t('hao.dash.qRedeemDesc'), icon: ICONS.redeem })
   links.push({ to: '/usage', title: t('hao.dash.qUsage'), desc: t('hao.dash.qUsageDesc'), icon: ICONS.usage })
-  if (canUseBatchImage.value) {
-    links.push({ to: '/batch-image', title: t('hao.dash.qBatch'), desc: t('hao.dash.qBatchDesc'), icon: ICONS.batch })
-  }
   if (isFeatureFlagEnabled(FeatureFlags.affiliate)) {
     links.push({ to: '/affiliate', title: t('hao.dash.qAffiliate'), desc: t('hao.dash.qAffiliateDesc'), icon: ICONS.affiliate })
   }
@@ -641,7 +635,6 @@ const refreshAll = () => {
 
 onMounted(() => {
   refreshAll()
-  void refreshBatchImageAccess()
   barsTimer = setTimeout(() => (barsReady.value = true), 350)
 })
 

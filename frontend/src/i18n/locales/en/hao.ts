@@ -119,8 +119,6 @@ export default {
       qRedeemDesc: 'Add balance with a code',
       qUsage: 'Usage',
       qUsageDesc: 'Every call in detail',
-      qBatch: 'Batch image helper',
-      qBatchDesc: 'Task notes to give your agent',
       qAffiliate: 'Referrals',
       qAffiliateDesc: 'Invite friends and earn',
       qKeys: 'API keys',
