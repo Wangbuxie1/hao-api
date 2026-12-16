@@ -3,6 +3,38 @@
     <TablePageLayout>
       <template #head>
         <HaoPageHead :title="t('hao.page.keysTitle')" :sub="t('hao.page.keysSub')" />
+        <div class="hao-kov" data-test="keys-overview">
+          <div class="hao-kov-item">
+            <span>{{ t('hao.page.keysOvCount') }}</span>
+            <b>{{ pagination.total }}</b>
+          </div>
+          <div class="hao-kov-item">
+            <span>{{ t('hao.page.keysOvActive') }}</span>
+            <b class="is-on">{{ activeKeyCount }}</b>
+          </div>
+          <div class="hao-kov-item">
+            <span>{{ t('hao.page.keysOvToday') }}</span>
+            <b>${{ keysCostSum('today_actual_cost') }}</b>
+          </div>
+          <div class="hao-kov-item">
+            <span>{{ t('hao.page.keysOvTotal') }}</span>
+            <b>${{ keysCostSum('total_actual_cost') }}</b>
+          </div>
+          <button
+            v-if="publicSettings?.api_base_url"
+            type="button"
+            class="hao-kov-url"
+            :title="t('keys.copyToClipboard')"
+            @click="copyBaseUrl"
+          >
+            <span>{{ t('hao.page.keysOvUrl') }}</span>
+            <code>{{ publicSettings.api_base_url }}</code>
+            <em :class="{ 'is-done': baseUrlCopied }">
+              <Icon :name="baseUrlCopied ? 'check' : 'clipboard'" size="sm" />
+              {{ baseUrlCopied ? t('keys.copied') : t('hao.page.keysCopy') }}
+            </em>
+          </button>
+        </div>
       </template>
 
       <template #filters>
@@ -120,29 +152,20 @@
           </template>
 
           <template #cell-key="{ value, row }">
-            <div class="flex items-center gap-2">
-              <code class="code text-xs">
-                {{ maskApiKey(value) }}
-              </code>
-              <button
-                @click="copyToClipboard(value, row.id)"
-                class="rounded-lg p-1 transition-colors hover:bg-gray-100 dark:hover:bg-dark-700"
-                :class="
-                  copiedKeyId === row.id
-                    ? 'text-green-500'
-                    : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300'
-                "
-                :title="copiedKeyId === row.id ? t('keys.copied') : t('keys.copyToClipboard')"
-              >
-                <Icon
-                  v-if="copiedKeyId === row.id"
-                  name="check"
-                  size="sm"
-                  :stroke-width="2"
-                />
+            <button
+              type="button"
+              class="hao-keypill"
+              :class="{ 'is-copied': copiedKeyId === row.id }"
+              :title="copiedKeyId === row.id ? t('keys.copied') : t('keys.copyToClipboard')"
+              @click="copyToClipboard(value, row.id)"
+            >
+              <code>{{ maskApiKey(value) }}</code>
+              <span class="hao-keypill-btn">
+                <Icon v-if="copiedKeyId === row.id" name="check" size="sm" :stroke-width="2" />
                 <Icon v-else name="clipboard" size="sm" />
-              </button>
-            </div>
+                {{ copiedKeyId === row.id ? t('keys.copied') : t('hao.page.keysCopy') }}
+              </span>
+            </button>
           </template>
 
           <template #cell-name="{ value, row }">
@@ -377,7 +400,7 @@
 
           <template #cell-status="{ value }">
             <span :class="[
-              'badge',
+              'badge hao-dotbadge',
               value === 'active' ? 'badge-success' :
               value === 'quota_exhausted' ? 'badge-warning' :
               value === 'expired' ? 'badge-danger' :
@@ -406,53 +429,39 @@
           </template>
 
           <template #cell-actions="{ row }">
-            <div class="flex items-center gap-1">
-              <!-- Use Key Button -->
-              <button
-                @click="openUseKeyModal(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400"
-              >
+            <div class="hao-rowacts">
+              <button type="button" class="hao-rowuse" @click="openUseKeyModal(row)">
                 <Icon name="terminal" size="sm" />
-                <span class="text-xs">{{ t('keys.useKey') }}</span>
+                {{ t('keys.useKey') }}
               </button>
-              <!-- Import to CC Switch Button -->
               <button
                 v-if="!publicSettings?.hide_ccs_import_button"
+                type="button"
+                class="hao-rowact"
+                :title="t('keys.importToCcSwitch')"
                 @click="importToCcswitch(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/20 dark:hover:text-blue-400"
               >
                 <Icon name="upload" size="sm" />
-                <span class="text-xs">{{ t('keys.importToCcSwitch') }}</span>
+                <span class="sr-only">{{ t('keys.importToCcSwitch') }}</span>
               </button>
-              <!-- Toggle Status Button -->
               <button
+                type="button"
+                class="hao-rowact"
+                :class="row.status === 'active' ? 'is-warn' : 'is-ok'"
+                :title="row.status === 'active' ? t('keys.disable') : t('keys.enable')"
                 @click="toggleKeyStatus(row)"
-                :class="[
-                  'flex flex-col items-center gap-0.5 rounded-lg p-1.5 transition-colors',
-                  row.status === 'active'
-                    ? 'text-gray-500 hover:bg-yellow-50 hover:text-yellow-600 dark:hover:bg-yellow-900/20 dark:hover:text-yellow-400'
-                    : 'text-gray-500 hover:bg-green-50 hover:text-green-600 dark:hover:bg-green-900/20 dark:hover:text-green-400'
-                ]"
               >
                 <Icon v-if="row.status === 'active'" name="ban" size="sm" />
                 <Icon v-else name="checkCircle" size="sm" />
-                <span class="text-xs">{{ row.status === 'active' ? t('keys.disable') : t('keys.enable') }}</span>
+                <span class="sr-only">{{ row.status === 'active' ? t('keys.disable') : t('keys.enable') }}</span>
               </button>
-              <!-- Edit Button -->
-              <button
-                @click="editKey(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-primary-600 dark:hover:bg-dark-700 dark:hover:text-primary-400"
-              >
+              <button type="button" class="hao-rowact" :title="t('common.edit')" @click="editKey(row)">
                 <Icon name="edit" size="sm" />
-                <span class="text-xs">{{ t('common.edit') }}</span>
+                <span class="sr-only">{{ t('common.edit') }}</span>
               </button>
-              <!-- Delete Button -->
-              <button
-                @click="confirmDelete(row)"
-                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
-              >
+              <button type="button" class="hao-rowact is-danger" :title="t('common.delete')" @click="confirmDelete(row)">
                 <Icon name="trash" size="sm" />
-                <span class="text-xs">{{ t('common.delete') }}</span>
+                <span class="sr-only">{{ t('common.delete') }}</span>
               </button>
             </div>
           </template>
@@ -1373,6 +1382,23 @@ const handleSelectionChange = (ids: Array<string | number>) => {
   selectedIds.value = [...new Set(ids.map(Number))].filter((id) => visibleIds.has(id))
 }
 
+// 豪API 二开：表格上方的概览条
+const activeKeyCount = computed(() => apiKeys.value.filter((key) => key.status === 'active').length)
+const keysCostSum = (field: 'today_actual_cost' | 'total_actual_cost') =>
+  apiKeys.value
+    .reduce((sum, key) => sum + (usageStats.value[key.id]?.[field] ?? 0), 0)
+    .toFixed(2)
+const baseUrlCopied = ref(false)
+const copyBaseUrl = async () => {
+  const url = publicSettings.value?.api_base_url
+  if (!url) return
+  const ok = await clipboardCopy(url, t('keys.copied'))
+  if (ok) {
+    baseUrlCopied.value = true
+    setTimeout(() => { baseUrlCopied.value = false }, 1600)
+  }
+}
+
 const handleBulkUpdated = (succeededIds: number[]) => {
   const succeeded = new Set(succeededIds)
   selectedIds.value = selectedIds.value.filter((id) => !succeeded.has(id))
@@ -2126,3 +2152,193 @@ onUnmounted(() => {
   if (resetTimer) clearInterval(resetTimer)
 })
 </script>
+
+<style scoped>
+/* 豪API 二开：API 密钥页表格改良 */
+.hao-kov {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 18px;
+}
+.hao-kov-item,
+.hao-kov-url {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.hao-kov-item {
+  min-width: 112px;
+}
+.hao-kov-item span,
+.hao-kov-url span {
+  font-size: 12px;
+  color: #6e6e73;
+}
+.hao-kov-item b {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1d1d1f;
+  font-variant-numeric: tabular-nums;
+}
+.hao-kov-item b.is-on {
+  color: #1a7f37;
+}
+.hao-kov-url {
+  flex: 1;
+  min-width: 260px;
+  text-align: left;
+  background: linear-gradient(135deg, #1d1d1f 0%, #2c2c30 100%);
+  border-color: transparent;
+  transition: transform 0.15s ease;
+}
+.hao-kov-url:active {
+  transform: scale(0.99);
+}
+.hao-kov-url span {
+  color: rgba(255, 255, 255, 0.6);
+}
+.hao-kov-url code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  color: #f5f5f7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hao-kov-url em {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease;
+}
+.hao-kov-url {
+  position: relative;
+  padding-right: 96px;
+}
+.hao-kov-url:hover em {
+  background: #0071e3;
+}
+.hao-kov-url em.is-done {
+  background: #1a7f37;
+}
+
+.hao-keypill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 999px;
+  background: #f2f2f4;
+  transition: background 0.2s ease;
+}
+.hao-keypill code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #3a3a3c;
+}
+.hao-keypill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6e6e73;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+.hao-keypill:hover .hao-keypill-btn {
+  color: #fff;
+  background: #0071e3;
+}
+.hao-keypill.is-copied .hao-keypill-btn {
+  color: #fff;
+  background: #1a7f37;
+}
+
+.hao-dotbadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hao-dotbadge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hao-rowacts {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.hao-rowuse {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #0071e3;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+.hao-rowuse:hover {
+  background: #0062c4;
+}
+.hao-rowuse:active {
+  transform: scale(0.97);
+}
+.hao-rowact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: #6e6e73;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.hao-rowact:hover {
+  background: #f2f2f4;
+  color: #1d1d1f;
+}
+.hao-rowact.is-warn:hover {
+  background: #fff4e5;
+  color: #b25e00;
+}
+.hao-rowact.is-ok:hover {
+  background: #e8f7ec;
+  color: #1a7f37;
+}
+.hao-rowact.is-danger:hover {
+  background: #fdecec;
+  color: #c9302c;
+}
+</style>

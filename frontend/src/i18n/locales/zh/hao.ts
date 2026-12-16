@@ -49,6 +49,12 @@ export default {
     page: {
       keysTitle: 'API 密钥',
       keysSub: '复制密钥就能调用，点“使用”看接入方法。',
+      keysCopy: '复制',
+      keysOvCount: '密钥',
+      keysOvActive: '启用中',
+      keysOvToday: '今日花费',
+      keysOvTotal: '累计花费',
+      keysOvUrl: '接入地址（点击复制）',
       purchaseSub: '选好金额或套餐，付款成功后自动到账。',
       usageTitle: '使用记录',
       usageSub: '每一次调用用了多少、花了多少，都记在这里。',
