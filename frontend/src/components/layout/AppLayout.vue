@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-50 dark:bg-dark-950">
+  <div class="hao-app-root min-h-screen bg-gray-50 dark:bg-dark-950">
     <!-- Background Decoration -->
     <div class="pointer-events-none fixed inset-0 bg-mesh-gradient"></div>
 
@@ -24,6 +24,7 @@
 
 <script setup lang="ts">
 import '@/styles/onboarding.css'
+import '@/styles/hao-skin.css'
 import { computed, onMounted } from 'vue'
 import { useAppStore } from '@/stores'
 import { useAuthStore } from '@/stores/auth'
@@ -31,6 +32,10 @@ import { useOnboardingTour } from '@/composables/useOnboardingTour'
 import { useOnboardingStore } from '@/stores/onboarding'
 import AppSidebar from './AppSidebar.vue'
 import AppHeader from './AppHeader.vue'
+import { useHaoSkin } from '@/composables/useHaoSkin'
+
+// 豪API 二开：用户端页面统一外观
+useHaoSkin()
 
 const appStore = useAppStore()
 const authStore = useAuthStore()

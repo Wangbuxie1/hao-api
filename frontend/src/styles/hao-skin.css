@@ -1,0 +1,295 @@
+/*
+ * 豪API 二开：用户端统一外观（hao-skin）
+ *
+ * 只在用户端页面生效：AppLayout 在非 /admin 路由时给 <html> 加 hao-skin 类。
+ * 这里只改外观（颜色、圆角、阴影、间距），不改任何结构和交互，
+ * 所以原有按钮、弹窗、表格、筛选的功能都保持不变。
+ */
+
+html.hao-skin {
+  --hao-bg: #f5f5f7;
+  --hao-card: #ffffff;
+  --hao-bg2: #f5f5f7;
+  --hao-ink: #1d1d1f;
+  --hao-mute: #6e6e73;
+  --hao-mute2: #86868b;
+  --hao-line: rgba(0, 0, 0, 0.08);
+  --hao-line2: rgba(0, 0, 0, 0.05);
+  --hao-blue: #0071e3;
+  --hao-blue-hover: #0077ed;
+  --hao-green: #248a3d;
+  --hao-red: #e30000;
+  --hao-orange: #c93400;
+  --hao-gold: #b8862b;
+  --hao-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --hao-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 16px -8px rgba(0, 0, 0, 0.08);
+}
+
+html.hao-skin.dark {
+  --hao-bg: #000000;
+  --hao-card: #1c1c1f;
+  --hao-bg2: #2a2a2e;
+  --hao-ink: #f5f5f7;
+  --hao-mute: #a1a1a6;
+  --hao-mute2: #8e8e93;
+  --hao-line: rgba(255, 255, 255, 0.1);
+  --hao-line2: rgba(255, 255, 255, 0.06);
+  --hao-blue: #2997ff;
+  --hao-blue-hover: #47a6ff;
+  --hao-green: #30d158;
+  --hao-red: #ff453a;
+  --hao-orange: #ff9f0a;
+  --hao-gold: #d9b26a;
+  --hao-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* ============ 页面底色 ============ */
+html.hao-skin .hao-app-root {
+  background: var(--hao-bg) !important;
+  color: var(--hao-ink);
+}
+html.hao-skin .hao-app-root .bg-mesh-gradient {
+  display: none;
+}
+html.hao-skin header.glass {
+  background: color-mix(in srgb, var(--hao-bg) 78%, transparent);
+  border-bottom-color: var(--hao-line2) !important;
+}
+
+/* 页面里有豪API大标题时，顶栏不再重复显示标题 */
+html.hao-skin.hao-has-head .hao-header-title {
+  display: none !important;
+}
+
+/* ============ 卡片 ============ */
+html.hao-skin .card {
+  background: var(--hao-card);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: var(--hao-shadow);
+}
+html.hao-skin .card-header,
+html.hao-skin .card-footer {
+  border-color: var(--hao-line2);
+}
+html.hao-skin .card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.22);
+}
+html.hao-skin .table-scroll-container {
+  background: var(--hao-card) !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  box-shadow: var(--hao-shadow) !important;
+}
+
+/* ============ 按钮：胶囊、纯色、不用渐变 ============ */
+html.hao-skin .btn {
+  border-radius: 980px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background-color 0.2s, box-shadow 0.3s var(--hao-ease), transform 0.2s var(--hao-ease), color 0.2s;
+}
+html.hao-skin .btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.25);
+}
+html.hao-skin .btn:focus:not(:focus-visible) {
+  --tw-ring-shadow: 0 0 #0000;
+}
+html.hao-skin .btn-sm {
+  border-radius: 980px;
+}
+html.hao-skin .btn-icon {
+  border-radius: 12px;
+}
+html.hao-skin .btn-primary {
+  background: var(--hao-blue);
+  background-image: none;
+  color: #fff;
+  box-shadow: none;
+}
+html.hao-skin .btn-primary:hover:not(:disabled) {
+  background: var(--hao-blue-hover);
+  background-image: none;
+  box-shadow: 0 10px 24px -12px rgba(0, 113, 227, 0.7);
+}
+html.hao-skin .btn-secondary {
+  background: var(--hao-card);
+  color: var(--hao-ink);
+  border: 1px solid var(--hao-line);
+  box-shadow: none;
+}
+html.hao-skin .btn-secondary:hover:not(:disabled) {
+  background: var(--hao-bg2);
+  border-color: var(--hao-line);
+}
+html.hao-skin .btn-ghost {
+  color: var(--hao-mute);
+}
+html.hao-skin .btn-ghost:hover:not(:disabled) {
+  background: var(--hao-bg2);
+  color: var(--hao-ink);
+}
+html.hao-skin .btn-danger {
+  background: var(--hao-red);
+  background-image: none;
+  box-shadow: none;
+}
+html.hao-skin .btn-danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+  background-image: none;
+  box-shadow: 0 10px 24px -12px rgba(227, 0, 0, 0.6);
+}
+html.hao-skin .btn-success {
+  background: var(--hao-green);
+  background-image: none;
+  box-shadow: none;
+}
+html.hao-skin .btn-warning {
+  background: var(--hao-orange);
+  background-image: none;
+  box-shadow: none;
+}
+
+/* ============ 输入框 ============ */
+html.hao-skin .input {
+  border-radius: 12px;
+  background: var(--hao-card);
+  border: 1px solid var(--hao-line);
+  color: var(--hao-ink);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+html.hao-skin .input:focus {
+  border-color: var(--hao-blue);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+  --tw-ring-shadow: 0 0 #0000;
+}
+html.hao-skin .input-error,
+html.hao-skin .input-error:focus {
+  border-color: var(--hao-red);
+  box-shadow: 0 0 0 4px rgba(227, 0, 0, 0.1);
+}
+html.hao-skin .input-label {
+  color: var(--hao-ink);
+  font-weight: 500;
+}
+html.hao-skin .input-hint {
+  color: var(--hao-mute2);
+}
+
+/* ============ 表格 ============ */
+html.hao-skin .table-container {
+  border: 0;
+  border-radius: 16px;
+}
+html.hao-skin .table th,
+html.hao-skin .table-scroll-container thead th {
+  background: transparent;
+  color: var(--hao-mute2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--hao-line2);
+}
+html.hao-skin .table-scroll-container thead {
+  background: color-mix(in srgb, var(--hao-card) 88%, transparent) !important;
+}
+html.hao-skin .table td,
+html.hao-skin .table-scroll-container tbody td {
+  border-bottom-color: var(--hao-line2);
+  color: var(--hao-ink);
+}
+html.hao-skin .table tbody tr:hover,
+html.hao-skin .table-scroll-container tbody tr:hover {
+  background: color-mix(in srgb, var(--hao-blue) 4%, transparent);
+}
+
+/* ============ 徽章 ============ */
+html.hao-skin .badge {
+  border-radius: 980px;
+  font-weight: 500;
+  padding: 2px 10px;
+}
+html.hao-skin .badge-primary {
+  background: color-mix(in srgb, var(--hao-blue) 12%, transparent);
+  color: var(--hao-blue);
+}
+html.hao-skin .badge-success {
+  background: color-mix(in srgb, var(--hao-green) 13%, transparent);
+  color: var(--hao-green);
+}
+html.hao-skin .badge-warning {
+  background: color-mix(in srgb, var(--hao-orange) 13%, transparent);
+  color: var(--hao-orange);
+}
+html.hao-skin .badge-danger {
+  background: color-mix(in srgb, var(--hao-red) 11%, transparent);
+  color: var(--hao-red);
+}
+html.hao-skin .badge-gray {
+  background: var(--hao-bg2);
+  color: var(--hao-mute);
+}
+
+/* ============ 弹窗、下拉 ============ */
+html.hao-skin .modal-overlay {
+  background: rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(12px);
+}
+html.hao-skin .modal-content {
+  background: var(--hao-card);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.45);
+}
+html.hao-skin .modal-header,
+html.hao-skin .modal-footer {
+  border-color: var(--hao-line2);
+}
+html.hao-skin .modal-title {
+  color: var(--hao-ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html.hao-skin .modal-enter-active .modal-content {
+  transition: transform 0.35s var(--hao-ease), opacity 0.25s;
+}
+html.hao-skin .dropdown {
+  background: var(--hao-card);
+  border: 1px solid var(--hao-line2);
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.3);
+}
+
+/* ============ 分段切换 ============ */
+html.hao-skin .tabs {
+  background: var(--hao-bg2);
+  border-radius: 980px;
+}
+html.hao-skin .tab {
+  border-radius: 980px;
+  color: var(--hao-mute);
+}
+html.hao-skin .tab-active {
+  background: var(--hao-card);
+  color: var(--hao-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ============ 代码、进度 ============ */
+html.hao-skin .code {
+  background: var(--hao-bg2);
+  border-radius: 8px;
+  color: var(--hao-ink);
+}
+html.hao-skin .progress {
+  background: var(--hao-bg2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.hao-skin .btn,
+  html.hao-skin .card-hover {
+    transition: none;
+  }
+}
