@@ -91,7 +91,7 @@ export default {
       noMatch: 'No groups match the filters',
       retry: 'Retry',
       loadFailed: 'Could not load group status',
-      rule: 'Rule: error rate above {warn} or first token above {ttftWarn} is unstable; above {bad} or {ttftBad} is a problem.',
+      rule: 'The health score weighs error rate, first-token speed and cache hits: 80 or more is normal, 50 to 80 is unstable, below 50 is a problem. Periods with fewer than {min} requests are not scored and show as no data.',
     },
     page: {
       keysTitle: 'API Keys',

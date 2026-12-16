@@ -412,12 +412,7 @@ const rangeStartLabel = computed(() => {
 const thresholdText = computed(() => {
   const th = snapshot.value?.health?.thresholds
   if (!th) return ''
-  return t('hao.gs.rule', {
-    warn: formatMonitorPercent(th.warning_error_rate),
-    bad: formatMonitorPercent(th.critical_error_rate),
-    ttftWarn: formatMonitorMs(th.warning_ttft_ms),
-    ttftBad: formatMonitorMs(th.critical_ttft_ms)
-  })
+  return t('hao.gs.rule', { min: th.minimum_sample ?? snapshot.value?.health?.minimum_sample ?? 50 })
 })
 
 function formatRateMultiplier(value: number) {

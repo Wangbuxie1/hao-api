@@ -91,7 +91,7 @@ export default {
       noMatch: '没有符合筛选条件的分组',
       retry: '重试',
       loadFailed: '分组状态加载失败',
-      rule: '规则：出错率超过 {warn} 或首字超过 {ttftWarn} 算波动，出错率超过 {bad} 或首字超过 {ttftBad} 算异常。',
+      rule: '健康分由出错率、首字速度和缓存命中按权重算出，80 分以上算正常，50 到 80 分算波动，低于 50 分算异常。一段时间里请求少于 {min} 次时不打分，显示数据不足。',
     },
     page: {
       keysTitle: 'API 密钥',
