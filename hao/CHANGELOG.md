@@ -10,6 +10,7 @@
 | 2 | 首页：按设计稿 v5 换成豪API 首页，中英文文案齐全 | `frontend/src/components/hao/HaoLanding.vue`、`frontend/src/views/HomeView.vue`、`frontend/src/i18n/locales/*/hao.ts` |
 | 3 | 登录页：左右分栏、墨镜互动、浮动标签表单；所有登录类页面统一新外观 | `frontend/src/components/layout/AuthLayout.vue`、`frontend/src/views/auth/LoginView.vue`、`frontend/src/components/hao/HaoMark.vue`、`frontend/src/composables/useHaoAuthStage.ts` |
 | 4 | 注册页和邮箱验证页：同一套左右分栏外观，密码强度、两次密码打勾、选填码折叠；三个登录类页面共用一份表单样式 | `frontend/src/views/auth/RegisterView.vue`、`frontend/src/views/auth/EmailVerifyView.vue`、`frontend/src/components/hao/HaoEye.vue`、`frontend/src/components/hao/hao-auth-form.css` |
+| 5 | 用户首页：问候、黑卡钱包、今天、用量趋势、模型分布、各平台额度、累计、最近调用、快捷入口；新用户显示三步开始 | `frontend/src/views/user/DashboardView.vue`、`frontend/src/components/hao/HaoCount.vue`、`frontend/src/components/hao/dashboard/HaoTrendChart.vue` |
 
 ## 部署提示
 
@@ -54,3 +55,15 @@
 - 设计稿第 3 步的黑卡动画没有做进注册流程：注册成功后照原版直接进控制台，只把左边墨镜换成“开心”的样子。
 - 校验没过或接口报错时，表单会左右抖一下。
 - 三个页面的表单样式统一放在 `frontend/src/components/hao/hao-auth-form.css`，改一处三页一起变。
+
+## 用户首页说明（步骤 5）
+
+- 只改了登录后的“仪表盘”内容区，左侧菜单和顶栏还是原版（下一步再改菜单分组）。
+- 顶部按时段问候，比如“下午好，用户名”。今天的消费比标准价低时，显示“今天已经帮你省下 $x”。
+- 黑卡显示可用余额、密钥数量和用户名。按钮：开了在线支付是“充值”，没开是“兑换”；另一个是“创建密钥”。
+- 还没有任何调用的用户算新用户：显示“三步开始豪用”和接口地址（后台填了 API 地址就用它，没填用当前网址），图表显示空状态。
+- 用量趋势可以切 Token、请求、消费，时间可以切今天（按小时）、7 天、30 天，模型分布跟着切。
+- 各平台显示今天的消费，管理员给这个用户设了每日额度时，显示额度和进度条，用到 80% 变橙色。
+- 简洁模式下黑卡不显示余额，平台和使用记录入口也隐藏，和原版一致。
+- 支持深色模式。数据接口和原版完全一样。
+- 原版的仪表盘小组件（`components/user/dashboard/`）保留没删，方便以后合并上游更新。
