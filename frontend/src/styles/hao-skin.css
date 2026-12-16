@@ -363,6 +363,23 @@ html.hao-skin .hao-redeem-info ul {
   color: var(--hao-mute);
 }
 
+/* 个人资料：头图去掉渐变，头像换成黑色 */
+html.hao-skin [data-testid='profile-overview-hero'] {
+  background: var(--hao-card);
+  border: 0;
+}
+html.hao-skin .hao-avatar {
+  background: linear-gradient(160deg, #2c2c30, #111113);
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+html.hao-skin .hao-contact {
+  background: var(--hao-card);
+  border: 0;
+}
+html.hao-skin .hao-contact h3 {
+  color: var(--hao-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.hao-skin .btn,
   html.hao-skin .card-hover {

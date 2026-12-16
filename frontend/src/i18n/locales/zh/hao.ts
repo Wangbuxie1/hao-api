@@ -60,6 +60,8 @@ export default {
       redeemSub: '有兑换码就输进来，余额、并发或套餐会马上到账。',
       affTitle: '邀请返利',
       affSub: '把邀请链接发给朋友，攒下的返利可以转进余额。',
+      profileTitle: '个人资料',
+      profileSub: '账号、密码和登录安全都在这里管理。',
     },
     dash: {
       friend: '豪友',

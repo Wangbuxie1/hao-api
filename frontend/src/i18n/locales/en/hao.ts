@@ -60,6 +60,8 @@ export default {
       redeemSub: 'Enter a code to add balance, concurrency or a plan right away.',
       affTitle: 'Referrals',
       affSub: 'Share your invite link, then move the rebate you earn into your balance.',
+      profileTitle: 'Profile',
+      profileSub: 'Manage your account, password and sign-in security here.',
     },
     dash: {
       friend: 'friend',
