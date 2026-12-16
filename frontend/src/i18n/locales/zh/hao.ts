@@ -1,6 +1,35 @@
 // 豪API 二开：首页文案（中文）
 export default {
   hao: {
+    auth: {
+      iconLabel: '豪API 标志：戴墨镜的豪字',
+      backHome: '返回首页',
+      rights: '保留所有权利。',
+      loginTitle: '登录 {name}',
+      noAccount: '还没有账号？',
+      signUpCta: '立即开豪',
+      showPassword: '显示密码',
+      hidePassword: '隐藏密码',
+      stage: {
+        loginA: '欢迎回来，',
+        loginHao: '豪友',
+        loginEnd: '。',
+        login1: '全场模型，已经在等你了。',
+        login2: '今天也要豪用一下。',
+        login3: '排面，已经为你备好。',
+        login4: '低调？不存在的。',
+        registerA: '成为',
+        registerHao: '豪友',
+        registerEnd: '。',
+        register1: '一分钟注册，排面拉满。',
+        register2: '一个密钥，豪用全场模型。',
+        register3: '你的黑卡，已经在路上。',
+        register4: '低调？不存在的。',
+        defaultA: '你好，',
+        defaultHao: '豪友',
+        defaultEnd: '。',
+      },
+    },
     landing: {
       nav: {
         features: '功能',

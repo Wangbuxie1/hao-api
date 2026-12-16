@@ -101,7 +101,7 @@ describe('LoginView registration entry', () => {
     const wrapper = mountLogin()
     await flushPromises()
 
-    expect(wrapper.text()).toContain('auth.signUp')
+    expect(wrapper.text()).toContain('hao.auth.signUpCta')
   })
 
   it('hides the registration entry when registration is disabled', async () => {
@@ -113,6 +113,6 @@ describe('LoginView registration entry', () => {
     const wrapper = mountLogin()
     await flushPromises()
 
-    expect(wrapper.text()).not.toContain('auth.signUp')
+    expect(wrapper.text()).not.toContain('hao.auth.signUpCta')
   })
 })

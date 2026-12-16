@@ -8,6 +8,7 @@
 | 0 | 导入原始源码，上游版本 3e37083 | 全部 |
 | 1 | 品牌：“墨镜豪”标志、默认图标和网页标题改为豪API；放入四个页面的设计稿 | `frontend/public/logo.svg`、`frontend/index.html`、`hao/` |
 | 2 | 首页：按设计稿 v5 换成豪API 首页，中英文文案齐全 | `frontend/src/components/hao/HaoLanding.vue`、`frontend/src/views/HomeView.vue`、`frontend/src/i18n/locales/*/hao.ts` |
+| 3 | 登录页：左右分栏、墨镜互动、浮动标签表单；所有登录类页面统一新外观 | `frontend/src/components/layout/AuthLayout.vue`、`frontend/src/views/auth/LoginView.vue`、`frontend/src/components/hao/HaoMark.vue`、`frontend/src/composables/useHaoAuthStage.ts` |
 
 ## 部署提示
 
@@ -24,6 +25,16 @@
 - 站点名称和 Logo 跟后台设置走；首屏大图标固定用墨镜豪动画。
 - 首页文案在 `frontend/src/i18n/locales/zh/hao.ts`（中文）和 `en/hao.ts`（英文），改字只改这两个文件。
 - 不再从 Google 加载字体，国内访问更快。
+
+## 登录页说明（步骤 3）
+
+- AuthLayout 改成左右分栏：左边大图标、浮动的模型名、问候语和轮换口号；右边是表单。窄屏（手机）只显示右边，顶部带小图标。
+- AuthLayout 是登录、注册、找回密码、重置密码、第三方登录回调等页面共用的，这些页面会一起换成新外观。输入框和按钮的样式在 AuthLayout 里统一调整，没有逐页改。
+- 登录表单：浮动标签；密码框右边是墨镜按钮。输入密码时左侧图标的墨镜变暗，点“显示密码”墨镜推上去，登录成功墨镜闪一下；校验没过或登录失败，表单左右抖一下。
+- 原有功能全部保留：图形验证码（Turnstile / 腾讯 / 阿里云）、登录协议、通行密钥、GitHub / Google / LinuxDo / 钉钉 / 微信 / OIDC 登录、两步验证弹窗、找回密码入口、后端模式。
+- “立即开豪”注册入口挪到了标题下面，只在后台开放注册时显示。
+- 支持深色模式：系统或用户切到深色时，登录类页面也是深色。
+- 登录类页面文案在 `hao.auth.*`（同样在 `i18n/locales/*/hao.ts`）。
 
 ## 目录说明
 

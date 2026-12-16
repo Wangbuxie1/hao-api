@@ -1,6 +1,35 @@
 // HAO API customization: landing page copy (English)
 export default {
   hao: {
+    auth: {
+      iconLabel: 'HAO API logo: the character 豪 wearing sunglasses',
+      backHome: 'Back to home',
+      rights: 'All rights reserved.',
+      loginTitle: 'Log in to {name}',
+      noAccount: 'No account yet?',
+      signUpCta: 'Go HAO',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      stage: {
+        loginA: 'Welcome back, ',
+        loginHao: 'HAO friend',
+        loginEnd: '.',
+        login1: 'Every model is waiting for you.',
+        login2: 'Time to roll in style again.',
+        login3: 'Your red carpet is ready.',
+        login4: 'Low-key? Never heard of it.',
+        registerA: 'Become a ',
+        registerHao: 'HAO friend',
+        registerEnd: '.',
+        register1: 'Sign up in a minute, swagger at full.',
+        register2: 'One key for every model.',
+        register3: 'Your black card is on its way.',
+        register4: 'Low-key? Never heard of it.',
+        defaultA: 'Hello, ',
+        defaultHao: 'HAO friend',
+        defaultEnd: '.',
+      },
+    },
     landing: {
       nav: {
         features: 'Features',

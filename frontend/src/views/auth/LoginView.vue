@@ -1,26 +1,20 @@
 <template>
-  <AuthLayout>
-    <div class="space-y-6">
-      <!-- Title -->
-      <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-          {{ t('auth.welcomeBack') }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
-          {{ t('auth.signInToAccount') }}
+  <AuthLayout stage="login">
+    <div>
+      <!-- 标题（豪API 二开：设计稿 hao/design/login.html） -->
+      <div class="hao-head">
+        <h2>{{ t('hao.auth.loginTitle', { name: siteName }) }}</h2>
+        <p v-if="!backendModeEnabled && publicSettingsLoaded && registrationEnabled" class="hao-sub">
+          {{ t('hao.auth.noAccount') }}
+          <router-link to="/register" class="hao-link">{{ t('hao.auth.signUpCta') }}</router-link>
         </p>
+        <p v-else class="hao-sub">{{ t('auth.signInToAccount') }}</p>
       </div>
       <!-- Login Form -->
-      <form @submit.prevent="handleLogin" class="space-y-5">
-        <!-- Email Input -->
+      <form @submit.prevent="handleLogin" class="space-y-5" :class="{ 'hao-shake': shaking }" novalidate>
+        <!-- Email Input：浮动标签 -->
         <div>
-          <label for="email" class="input-label">
-            {{ t('auth.emailLabel') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="mail" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
+          <div class="hao-field" :class="{ err: errors.email }">
             <input
               id="email"
               v-model="formData.email"
@@ -29,22 +23,16 @@
               autofocus
               autocomplete="email"
               :disabled="authActionDisabled"
-              class="input pl-11"
-              :class="{ 'input-error': errors.email }"
-              :placeholder="t('auth.emailPlaceholder')"
+              placeholder=" "
             />
+            <label for="email">{{ t('auth.emailLabel') }}</label>
           </div>
+          <p v-if="errors.email" class="hao-msg">{{ errors.email }}</p>
         </div>
 
-        <!-- Password Input -->
+        <!-- Password Input：输入时左侧图标墨镜变暗，显示密码时墨镜推上去 -->
         <div>
-          <label for="password" class="input-label">
-            {{ t('auth.passwordLabel') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
+          <div class="hao-field pw" :class="{ err: errors.password }">
             <input
               id="password"
               v-model="formData.password"
@@ -52,26 +40,38 @@
               required
               autocomplete="current-password"
               :disabled="authActionDisabled"
-              class="input pl-11 pr-11"
-              :class="{ 'input-error': errors.password }"
-              :placeholder="t('auth.passwordPlaceholder')"
+              placeholder=" "
+              @focus="passwordFocused = true"
+              @blur="passwordFocused = false"
             />
+            <label for="password">{{ t('auth.passwordLabel') }}</label>
             <button
               type="button"
-              @click="showPassword = !showPassword"
+              class="hao-eye"
+              :class="{ on: showPassword }"
+              :aria-label="showPassword ? t('hao.auth.hidePassword') : t('hao.auth.showPassword')"
+              :aria-pressed="showPassword"
               :disabled="authActionDisabled"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
+              @mousedown.prevent
+              @click="showPassword = !showPassword"
             >
-              <Icon v-if="showPassword" name="eyeOff" size="md" />
-              <Icon v-else name="eye" size="md" />
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M7 21c2.4-3 5.4-4.5 9-4.5s6.6 1.5 9 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <circle cx="11" cy="22" r="1.8" fill="currentColor" />
+                <circle cx="21" cy="22" r="1.8" fill="currentColor" />
+                <g class="lens">
+                  <path d="M4 12h11v2.2c0 3-1.8 4-5.2 4S4 17.2 4 14.2Z M17 12h11v2.2c0 3-1.8 4-5.2 4S17 17.2 17 14.2Z" fill="currentColor" />
+                  <path d="M15 13h2" stroke="currentColor" stroke-width="2" />
+                </g>
+              </svg>
             </button>
           </div>
-          <div class="mt-1 flex items-center justify-between">
-            <span></span>
+          <p v-if="errors.password" class="hao-msg">{{ errors.password }}</p>
+          <div class="mt-2 flex items-center justify-end">
             <router-link
               v-if="passwordResetEnabled && !backendModeEnabled"
               to="/forgot-password"
-              class="text-sm font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
+              class="hao-link text-sm"
             >
               {{ t('auth.forgotPassword') }}
             </router-link>
@@ -101,7 +101,7 @@
         <button
           type="submit"
           :disabled="authActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary hao-go w-full"
         >
           <svg
             v-if="isLoading"
@@ -123,7 +123,6 @@
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          <Icon v-else name="login" size="md" class="mr-2" />
           {{ isLoading ? t('auth.signingIn') : t('auth.signIn') }}
         </button>
 
@@ -140,13 +139,7 @@
         />
 
         <div v-if="showPasskeyLogin || showOAuthLogin" class="space-y-3 pt-1">
-          <div class="flex items-center gap-3">
-            <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
-            <span class="text-xs text-gray-500 dark:text-dark-400">
-              {{ t('auth.oauthOrContinue') }}
-            </span>
-            <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
-          </div>
+          <div class="hao-or">{{ t('auth.oauthOrContinue') }}</div>
 
           <button
             v-if="showPasskeyLogin"
@@ -196,18 +189,6 @@
       </form>
     </div>
 
-    <!-- Footer -->
-    <template v-if="!backendModeEnabled && publicSettingsLoaded && registrationEnabled" #footer>
-      <p class="text-gray-500 dark:text-dark-400">
-        {{ t('auth.dontHaveAccount') }}
-        <router-link
-          to="/register"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
-        >
-          {{ t('auth.signUp') }}
-        </router-link>
-      </p>
-    </template>
   </AuthLayout>
 
   <!-- 2FA Modal -->
@@ -250,6 +231,7 @@ import type {
   TotpLoginResponse
 } from '@/types'
 import { extractI18nErrorMessage } from '@/utils/apiError'
+import { provideHaoAuthStage } from '@/composables/useHaoAuthStage'
 import { clearAllAffiliateReferralCodes } from '@/utils/oauthAffiliate'
 
 const { t } = useI18n()
@@ -260,6 +242,23 @@ const LOGIN_AGREEMENT_STORAGE_KEY = 'sub2api_login_agreement_consent'
 const router = useRouter()
 const authStore = useAuthStore()
 const appStore = useAppStore()
+
+// ==================== 豪API 二开：左侧图标的墨镜表情、出错时表单抖一下 ====================
+
+const haoMood = provideHaoAuthStage()
+const siteName = computed(() => appStore.siteName || 'Sub2API')
+const passwordFocused = ref(false)
+const shaking = ref(false)
+let shakeTimer: ReturnType<typeof setTimeout> | null = null
+
+function shakeForm(): void {
+  shaking.value = false
+  if (shakeTimer) clearTimeout(shakeTimer)
+  requestAnimationFrame(() => {
+    shaking.value = true
+    shakeTimer = setTimeout(() => (shaking.value = false), 460)
+  })
+}
 
 // ==================== State ====================
 
@@ -367,6 +366,20 @@ watch(validationToastMessage, (value, previousValue) => {
   if (value && value !== previousValue) {
     appStore.showError(value)
   }
+})
+
+// 豪API 二开：输入密码时墨镜变暗，显示密码时墨镜推上去；登录成功后保持“开心”
+watch([passwordFocused, showPassword], ([focused, shown]) => {
+  if (haoMood.value === 'happy') return
+  haoMood.value = shown ? 'peek' : focused ? 'shy' : ''
+})
+
+// 豪API 二开：表单校验没过或登录失败时，表单左右抖一下
+watch(validationToastMessage, (value) => {
+  if (value) shakeForm()
+})
+watch(errorMessage, (value) => {
+  if (value) shakeForm()
 })
 
 // ==================== Lifecycle ====================
@@ -600,6 +613,7 @@ async function handleLogin(): Promise<void> {
 
     // Show success toast
     clearAllAffiliateReferralCodes()
+    haoMood.value = 'happy'
     appStore.showSuccess(t('auth.loginSuccess'))
 
     // Redirect to dashboard or intended route
@@ -643,6 +657,7 @@ async function handlePasskeyLogin(): Promise<void> {
 
     await authStore.loginWithPasskey(proof)
     clearAllAffiliateReferralCodes()
+    haoMood.value = 'happy'
     appStore.showSuccess(t('auth.loginSuccess'))
     const redirectTo = (router.currentRoute.value.query.redirect as string) || '/dashboard'
     await router.push(redirectTo)
@@ -710,6 +725,7 @@ async function handle2FAVerify(code: string): Promise<void> {
     // Close modal and show success
     show2FAModal.value = false
     clearAllAffiliateReferralCodes()
+    haoMood.value = 'happy'
     appStore.showSuccess(t('auth.loginSuccess'))
 
     // Redirect to dashboard or intended route
@@ -734,6 +750,148 @@ function handle2FACancel(): void {
 </script>
 
 <style scoped>
+/* ---------- 豪API 二开：登录表单 ---------- */
+.hao-head h2 {
+  margin: 0;
+  font-size: clamp(32px, 3vw, 40px);
+  line-height: 1.1;
+  font-weight: 800;
+}
+.hao-sub {
+  margin: 10px 0 30px;
+  font-size: 17px;
+  color: var(--mute, #6e6e73);
+}
+.hao-link {
+  color: var(--blue, #0071e3);
+  font-weight: 500;
+}
+.hao-link:hover {
+  text-decoration: underline;
+}
+.hao-field {
+  position: relative;
+}
+.hao-field input {
+  width: 100%;
+  height: 60px;
+  border-radius: 14px;
+  border: 1px solid var(--field, #d2d2d7);
+  padding: 24px 16px 6px;
+  font: inherit;
+  font-size: 17px;
+  background: var(--bg, #fff);
+  color: var(--ink, #1d1d1f);
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+.hao-field input:focus {
+  outline: none;
+  border-color: var(--blue, #0071e3);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
+}
+.hao-field input:disabled {
+  opacity: 0.6;
+}
+.hao-field label {
+  position: absolute;
+  left: 17px;
+  top: 19px;
+  color: #86868b;
+  font-size: 17px;
+  pointer-events: none;
+  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s;
+}
+.hao-field input:focus + label,
+.hao-field input:not(:placeholder-shown) + label,
+.hao-field input:-webkit-autofill + label {
+  top: 9px;
+  font-size: 12px;
+}
+.hao-field input:focus + label {
+  color: var(--blue, #0071e3);
+}
+.hao-field.pw input {
+  padding-right: 56px;
+}
+.hao-field.err input {
+  border-color: var(--red, #e30000);
+  box-shadow: 0 0 0 4px rgba(227, 0, 0, 0.08);
+}
+.hao-field.err label {
+  color: var(--red, #e30000);
+}
+.hao-msg {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  color: var(--red, #e30000);
+}
+.hao-eye {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #86868b;
+  transition: background 0.2s, color 0.2s;
+}
+.hao-eye:hover {
+  background: var(--bg2, #f5f5f7);
+  color: var(--ink, #1d1d1f);
+}
+.hao-eye svg {
+  width: 26px;
+  height: 26px;
+}
+.hao-eye .lens {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hao-eye.on .lens {
+  transform: translateY(-5px) rotate(-6deg);
+}
+.hao-go {
+  min-height: 54px !important;
+  margin-top: 6px;
+}
+.hao-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: #86868b;
+}
+.hao-or::before,
+.hao-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line, rgba(0, 0, 0, 0.08));
+}
+.hao-shake {
+  animation: hao-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes hao-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hao-shake {
+    animation: none;
+  }
+}
+
 .fade-enter-active,
 .fade-leave-active {
   transition: all 0.3s ease;
