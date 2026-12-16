@@ -20,8 +20,29 @@
           :title="liveTitle"
           data-test="group-live-status"
         >
-          <i aria-hidden="true" />{{ liveText }}
+          <i aria-hidden="true" />{{ liveStateLabel(liveStatus.state) }}
         </span>
+      </div>
+      <!-- 豪API 二开：可用率、缓存命中、首字 + 最近 90 分钟时间线 -->
+      <div v-if="liveStatus" class="hao-live-detail" data-test="group-live-detail">
+        <div class="hao-live-stats">
+          <span>
+            <small>{{ t('hao.gs.availability') }}</small>
+            <b :class="'is-' + liveStatus.state">{{ availabilityText }}</b>
+          </span>
+          <span>
+            <small>{{ t('hao.gs.cache') }}</small>
+            <b>{{ cacheText }}</b>
+          </span>
+          <span>
+            <small>{{ t('hao.gs.ttft') }}</small>
+            <b>{{ ttftText }}</b>
+          </span>
+        </div>
+        <div class="hao-live-bars" :title="t('hao.gs.pillBars')">
+          <span v-for="(bar, i) in liveStatus.bars" :key="i" :class="'is-' + bar.state" />
+          <em v-if="!liveStatus.bars.length">{{ t('hao.gs.noBars') }}</em>
+        </div>
       </div>
       <!-- Row 2: description with top spacing -->
       <span
@@ -74,7 +95,11 @@ import { useI18n } from 'vue-i18n'
 import GroupBadge from './GroupBadge.vue'
 import type { SubscriptionType, GroupPlatform } from '@/types'
 import type { GroupLiveStatus } from '@/composables/useGroupLiveStatus'
-import { formatMonitorMs, formatMonitorSuccessRateFromError } from '@/features/channel-monitor-v2/monitorFormat'
+import {
+  formatMonitorMs,
+  formatMonitorPercent,
+  formatMonitorSuccessRateFromError
+} from '@/features/channel-monitor-v2/monitorFormat'
 import { useAppStore } from '@/stores/app'
 import { formatPeakRateWindow, serverTimezoneLabel } from '@/utils/peak-rate'
 
@@ -119,12 +144,17 @@ function liveStateLabel(state: GroupLiveStatus['state']) {
   }
 }
 
-const liveText = computed(() => {
-  const s = props.liveStatus
-  if (!s) return ''
-  if (s.state === 'unknown' || s.errorRate == null) return liveStateLabel(s.state)
-  return `${liveStateLabel(s.state)} ${formatMonitorSuccessRateFromError(s.errorRate)}`
-})
+const hasLiveData = computed(() => Boolean(props.liveStatus && props.liveStatus.state !== 'unknown'))
+
+const availabilityText = computed(() =>
+  hasLiveData.value && props.liveStatus?.errorRate != null
+    ? formatMonitorSuccessRateFromError(props.liveStatus.errorRate)
+    : '—'
+)
+const cacheText = computed(() =>
+  hasLiveData.value && props.liveStatus?.cacheRate != null ? formatMonitorPercent(props.liveStatus.cacheRate) : '—'
+)
+const ttftText = computed(() => (hasLiveData.value ? formatMonitorMs(props.liveStatus?.ttftMs ?? null) : '—'))
 
 const liveTitle = computed(() => {
   const s = props.liveStatus
@@ -212,6 +242,59 @@ const ratePillClass = computed(() => {
 .hao-live.is-warning i { background: #ff9f0a; }
 .hao-live.is-critical { color: #c9302c; background: #ffecea; }
 .hao-live.is-critical i { background: #ff3b30; }
+.hao-live-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  width: 100%;
+  margin-top: 8px;
+}
+.hao-live-stats {
+  display: flex;
+  gap: 14px;
+}
+.hao-live-stats span {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+}
+.hao-live-stats small {
+  font-size: 11px;
+  color: #a1a1a6;
+}
+.hao-live-stats b {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1d1d1f;
+  font-variant-numeric: tabular-nums;
+}
+.hao-live-stats b.is-healthy { color: #1a7f37; }
+.hao-live-stats b.is-warning { color: #b25e00; }
+.hao-live-stats b.is-critical { color: #c9302c; }
+.hao-live-bars {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 90px;
+  max-width: 160px;
+  height: 14px;
+}
+.hao-live-bars span {
+  flex: 1;
+  border-radius: 2px;
+  background: #e5e5ea;
+}
+.hao-live-bars span.is-healthy { background: #34c759; }
+.hao-live-bars span.is-warning { background: #ff9f0a; }
+.hao-live-bars span.is-critical { background: #ff3b30; }
+.hao-live-bars em {
+  font-size: 11px;
+  font-style: normal;
+  color: #a1a1a6;
+}
+:global(html.dark) .hao-live-stats b { color: #f5f5f7; }
 
 /* Bold the group name inside GroupBadge when used in dropdown option */
 .groupOptionItemBadge :deep(span.truncate) {

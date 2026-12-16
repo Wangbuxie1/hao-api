@@ -54,15 +54,27 @@ describe('GroupOptionItem live status', () => {
     expect(mountWith(null).find('[data-test="group-live-status"]').exists()).toBe(false)
   })
 
-  it('有数据时显示状态和成功率，并按状态上色', () => {
-    const pill = mountWith({ state: 'warning', errorRate: 0.031, ttftMs: 1200 }).get('[data-test="group-live-status"]')
+  it('有数据时显示状态、可用率、缓存命中和时间线', () => {
+    const wrapper = mountWith({
+      state: 'warning',
+      errorRate: 0.031,
+      ttftMs: 1200,
+      cacheRate: 0.78,
+      bars: [{ state: 'healthy' }, { state: 'warning' }],
+      healthyShare: 0.5,
+    })
+    const pill = wrapper.get('[data-test="group-live-status"]')
     expect(pill.classes()).toContain('is-warning')
-    expect(pill.text()).toContain('hao.gs.stateWarning')
-    expect(pill.text()).toContain('96.9%')
+    expect(pill.text()).toBe('hao.gs.stateWarning')
+    const detail = wrapper.get('[data-test="group-live-detail"]')
+    expect(detail.text()).toContain('96.9%')
+    expect(detail.text()).toContain('78')
+    expect(detail.findAll('.hao-live-bars span')).toHaveLength(2)
   })
 
-  it('数据不足时只显示状态', () => {
-    const pill = mountWith({ state: 'unknown', errorRate: null, ttftMs: null }).get('[data-test="group-live-status"]')
-    expect(pill.text()).toBe('hao.gs.stateUnknown')
+  it('数据不足时数字显示为横线', () => {
+    const wrapper = mountWith({ state: 'unknown', errorRate: null, ttftMs: null, cacheRate: null, bars: [], healthyShare: null })
+    expect(wrapper.get('[data-test="group-live-status"]').text()).toBe('hao.gs.stateUnknown')
+    expect(wrapper.get('[data-test="group-live-detail"]').text()).toContain('—')
   })
 })

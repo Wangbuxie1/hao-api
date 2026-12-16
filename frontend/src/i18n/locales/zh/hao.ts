@@ -91,6 +91,8 @@ export default {
       noMatch: '没有符合筛选条件的分组',
       retry: '重试',
       loadFailed: '分组状态加载失败',
+      availability: '可用率',
+      pillBars: '最近 90 分钟，每格 5 分钟',
       pillTitle: '最近 90 分钟{state}，成功率 {success}，首字 {ttft}',
       pillNoData: '最近 90 分钟请求太少，还没法判断状态',
       rule: '健康分由出错率、首字速度和缓存命中按权重算出，80 分以上算正常，50 到 80 分算波动，低于 50 分算异常。一段时间里请求少于 {min} 次时不打分，显示数据不足。',

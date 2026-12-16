@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import * as monitorAPI from '@/api/channelMonitorV2'
 import type { HealthState, MonitorFilter } from '@/api/channelMonitorV2'
 import { isChannelMonitorV2Mode } from '@/utils/featureFlags'
+import { compressBuckets, healthyShare, type StatusBar } from '@/utils/groupStatus'
 
 export interface GroupLiveStatus {
   state: HealthState
@@ -10,6 +11,12 @@ export interface GroupLiveStatus {
   errorRate: number | null
   /** 首字延迟中位数（毫秒） */
   ttftMs: number | null
+  /** 缓存命中率，0-1 */
+  cacheRate: number | null
+  /** 最近 90 分钟的状态格子（5 分钟一格） */
+  bars: StatusBar[]
+  /** 有数据的格子里正常的占比 */
+  healthyShare: number | null
 }
 
 /** 选分组时看的是“现在怎么样”，所以只取最近 90 分钟 */
@@ -29,15 +36,21 @@ export function useGroupLiveStatus() {
     ])
     const next = new Map<number, GroupLiveStatus>()
     // 监控里配置了、但最近没请求的分组标成“数据不足”
-    for (const g of dims.groups || []) next.set(g.id, { state: 'unknown', errorRate: null, ttftMs: null })
+    for (const g of dims.groups || []) {
+      next.set(g.id, { state: 'unknown', errorRate: null, ttftMs: null, cacheRate: null, bars: [], healthyShare: null })
+    }
     for (const row of matrix.items || []) {
       if (row.group_id == null) continue
       const state = row.health?.overall ?? 'unknown'
       const known = state !== 'unknown'
+      const bars = compressBuckets(row.buckets || [], 18)
       next.set(row.group_id, {
         state,
         errorRate: known ? row.metrics?.error_rate ?? null : null,
-        ttftMs: known ? row.metrics?.ttft?.p50_ms ?? null : null
+        ttftMs: known ? row.metrics?.ttft?.p50_ms ?? null : null,
+        cacheRate: known ? row.metrics?.cache_rate ?? null : null,
+        bars,
+        healthyShare: healthyShare(bars)
       })
     }
     statusMap.value = next
