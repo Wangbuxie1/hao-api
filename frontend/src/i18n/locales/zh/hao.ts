@@ -46,6 +46,10 @@ export default {
       account: '账户',
       more: '更多',
     },
+    page: {
+      keysTitle: 'API 密钥',
+      keysSub: '复制密钥就能调用，点“使用”看接入方法。',
+    },
     dash: {
       friend: '豪友',
       greetNight: '夜深了，{name}',

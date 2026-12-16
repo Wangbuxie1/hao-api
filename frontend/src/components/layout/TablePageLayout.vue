@@ -1,5 +1,10 @@
 <template>
   <div class="table-page-layout" :class="{ 'mobile-mode': isMobile }">
+    <!-- 豪API 二开：页面大标题（可选） -->
+    <div v-if="$slots.head" class="layout-section-fixed layout-head">
+      <slot name="head" />
+    </div>
+
     <!-- 固定区域：操作按钮 -->
     <div v-if="$slots.actions" class="layout-section-fixed">
       <slot name="actions" />
@@ -52,6 +57,10 @@ onUnmounted(() => {
 
 .layout-section-fixed {
   @apply flex-shrink-0;
+}
+
+.layout-head :deep(.hao-ph) {
+  margin-bottom: 0;
 }
 
 .layout-section-scrollable {

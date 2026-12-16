@@ -1,6 +1,10 @@
 <template>
   <AppLayout>
     <TablePageLayout>
+      <template #head>
+        <HaoPageHead :title="t('hao.page.keysTitle')" :sub="t('hao.page.keysSub')" />
+      </template>
+
       <template #filters>
         <div class="flex flex-col gap-3">
           <div class="flex flex-wrap items-center gap-3">
@@ -1212,6 +1216,7 @@ const { t } = useI18n()
 import { keysAPI, authAPI, usageAPI, userGroupsAPI } from '@/api'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import TablePageLayout from '@/components/layout/TablePageLayout.vue'
+import HaoPageHead from '@/components/hao/HaoPageHead.vue'
 import BulkEditKeysModal from '@/components/keys/BulkEditKeysModal.vue'
 	import DataTable from '@/components/common/DataTable.vue'
 	import Pagination from '@/components/common/Pagination.vue'

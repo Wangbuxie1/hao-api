@@ -46,6 +46,10 @@ export default {
       account: 'Account',
       more: 'More',
     },
+    page: {
+      keysTitle: 'API Keys',
+      keysSub: 'Copy a key to start calling. Tap Use to see how to connect.',
+    },
     dash: {
       friend: 'friend',
       greetNight: 'Up late, {name}',

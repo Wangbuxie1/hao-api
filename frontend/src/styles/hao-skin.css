@@ -287,6 +287,32 @@ html.hao-skin .progress {
   background: var(--hao-bg2);
 }
 
+/* ============ 下拉选择、分页 ============ */
+html.hao-skin .select-trigger {
+  border-radius: 12px;
+  background: var(--hao-card);
+  border-color: var(--hao-line);
+  color: var(--hao-ink);
+}
+html.hao-skin .select-trigger-open {
+  border-color: var(--hao-blue);
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+}
+html.hao-skin .select-dropdown-portal {
+  border-radius: 14px;
+  box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.3);
+}
+html.hao-skin .pagination-bar {
+  background: transparent;
+  border-top-color: var(--hao-line2);
+}
+html.hao-skin .pagination-bar [aria-current='page'] {
+  background: var(--hao-blue);
+  border-color: var(--hao-blue);
+  color: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.hao-skin .btn,
   html.hao-skin .card-hover {
