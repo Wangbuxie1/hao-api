@@ -40,6 +40,12 @@ export default {
         defaultEnd: '.',
       },
     },
+    nav: {
+      call: 'Usage',
+      wallet: 'Wallet',
+      account: 'Account',
+      more: 'More',
+    },
     dash: {
       friend: 'friend',
       greetNight: 'Up late, {name}',

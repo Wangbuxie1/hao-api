@@ -40,6 +40,12 @@ export default {
         defaultEnd: '。',
       },
     },
+    nav: {
+      call: '调用',
+      wallet: '钱包',
+      account: '账户',
+      more: '更多',
+    },
     dash: {
       friend: '豪友',
       greetNight: '夜深了，{name}',

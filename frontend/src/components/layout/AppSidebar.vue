@@ -129,20 +129,24 @@
       <!-- Regular User View -->
       <template v-else-if="!appStore.backendModeEnabled">
         <div class="sidebar-section">
-          <router-link
-            v-for="item in userNavItems"
-            :key="item.path"
-            :to="item.path"
-            class="sidebar-link mb-1"
-            :class="{ 'sidebar-link-active': isActive(item.path), 'sidebar-link-collapsed': sidebarCollapsed }"
-            :title="sidebarCollapsed ? item.label : undefined"
-            :data-tour="item.path === '/keys' ? 'sidebar-my-keys' : undefined"
-            @click="handleMenuItemClick(item.path)"
-          >
-            <span v-if="item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(item.iconSvg)"></span>
-            <component v-else :is="item.icon" class="h-5 w-5 flex-shrink-0" />
-            <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ item.label }}</span>
-          </router-link>
+          <!-- 豪API 二开：用户菜单按“调用 / 钱包 / 账户”分组显示，菜单项本身不变 -->
+          <template v-for="row in userNavRows" :key="row.item.path">
+            <div v-if="row.title" class="hao-nav-group" :class="{ collapsed: sidebarCollapsed }" role="presentation">
+              <span v-if="!sidebarCollapsed" class="sidebar-section-title">{{ row.title }}</span>
+            </div>
+            <router-link
+              :to="row.item.path"
+              class="sidebar-link mb-1"
+              :class="{ 'sidebar-link-active': isActive(row.item.path), 'sidebar-link-collapsed': sidebarCollapsed }"
+              :title="sidebarCollapsed ? row.item.label : undefined"
+              :data-tour="row.item.path === '/keys' ? 'sidebar-my-keys' : undefined"
+              @click="handleMenuItemClick(row.item.path)"
+            >
+              <span v-if="row.item.iconSvg" class="h-5 w-5 flex-shrink-0 sidebar-svg-icon" v-html="sanitizeSvg(row.item.iconSvg)"></span>
+              <component v-else :is="row.item.icon" class="h-5 w-5 flex-shrink-0" />
+              <span class="sidebar-label" :class="{ 'sidebar-label-collapsed': sidebarCollapsed }" :aria-hidden="sidebarCollapsed ? 'true' : 'false'">{{ row.item.label }}</span>
+            </router-link>
+          </template>
         </div>
       </template>
     </nav>
@@ -759,6 +763,43 @@ function finalizeNav(items: NavItem[]): NavItem[] {
 // User navigation items (for regular users)
 const userNavItems = computed((): NavItem[] => finalizeNav(buildSelfNavItems(true)))
 
+// 豪API 二开：用户菜单分组。只按路径归组、插入组标题，不改原有菜单项和开关逻辑。
+type UserNavGroup = '' | 'call' | 'wallet' | 'account' | 'more'
+const USER_NAV_GROUPS: Record<string, UserNavGroup> = {
+  '/keys': 'call',
+  '/batch-image': 'call',
+  '/usage': 'call',
+  '/available-channels': 'call',
+  '/monitor': 'call',
+  '/subscriptions': 'wallet',
+  '/purchase': 'wallet',
+  '/orders': 'wallet',
+  '/redeem': 'wallet',
+  '/affiliate': 'wallet',
+  '/profile': 'account',
+  '/settings/mcp': 'account'
+}
+function userNavGroupOf(path: string): UserNavGroup {
+  if (path.startsWith('/custom/')) return 'more'
+  return USER_NAV_GROUPS[path] ?? ''
+}
+function userNavGroupTitle(group: UserNavGroup): string {
+  if (group === 'call') return t('hao.nav.call')
+  if (group === 'wallet') return t('hao.nav.wallet')
+  if (group === 'account') return t('hao.nav.account')
+  if (group === 'more') return t('hao.nav.more')
+  return ''
+}
+const userNavRows = computed(() => {
+  let previous: UserNavGroup = ''
+  return userNavItems.value.map((item) => {
+    const group = userNavGroupOf(item.path)
+    const title = group && group !== previous ? userNavGroupTitle(group) : ''
+    previous = group
+    return { item, title }
+  })
+})
+
 // Personal navigation items (for admin's "My Account" section, without Dashboard).
 // Admins access 可用渠道 from this section just like regular users — there is no
 // separate admin entry, since the page is purely a user-facing view.
@@ -983,6 +1024,23 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+/* 豪API 二开：用户菜单分组标题 */
+.hao-nav-group {
+  padding-top: 14px;
+}
+.hao-nav-group .sidebar-section-title {
+  display: block;
+  margin-bottom: 6px;
+  letter-spacing: 0.02em;
+}
+.hao-nav-group.collapsed {
+  margin: 10px 12px 6px;
+  padding-top: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+:global(html.dark) .hao-nav-group.collapsed {
+  border-top-color: rgba(255, 255, 255, 0.08);
+}
 .sidebar-logo {
   flex: 0 0 2.25rem;
   min-width: 2.25rem;

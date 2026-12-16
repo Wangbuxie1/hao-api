@@ -11,6 +11,7 @@
 | 3 | 登录页：左右分栏、墨镜互动、浮动标签表单；所有登录类页面统一新外观 | `frontend/src/components/layout/AuthLayout.vue`、`frontend/src/views/auth/LoginView.vue`、`frontend/src/components/hao/HaoMark.vue`、`frontend/src/composables/useHaoAuthStage.ts` |
 | 4 | 注册页和邮箱验证页：同一套左右分栏外观，密码强度、两次密码打勾、选填码折叠；三个登录类页面共用一份表单样式 | `frontend/src/views/auth/RegisterView.vue`、`frontend/src/views/auth/EmailVerifyView.vue`、`frontend/src/components/hao/HaoEye.vue`、`frontend/src/components/hao/hao-auth-form.css` |
 | 5 | 用户首页：问候、黑卡钱包、今天、用量趋势、模型分布、各平台额度、累计、最近调用、快捷入口；新用户显示三步开始 | `frontend/src/views/user/DashboardView.vue`、`frontend/src/components/hao/HaoCount.vue`、`frontend/src/components/hao/dashboard/HaoTrendChart.vue` |
+| 6 | 左侧菜单：普通用户的菜单按“调用、钱包、账户、更多”分组显示 | `frontend/src/components/layout/AppSidebar.vue` |
 
 ## 部署提示
 
@@ -67,3 +68,10 @@
 - 简洁模式下黑卡不显示余额，平台和使用记录入口也隐藏，和原版一致。
 - 支持深色模式。数据接口和原版完全一样。
 - 原版的仪表盘小组件（`components/user/dashboard/`）保留没删，方便以后合并上游更新。
+
+## 左侧菜单说明（步骤 6）
+
+- 只给普通用户的菜单加了分组标题：调用（API 密钥、批量生图、使用记录、可用渠道、渠道状态）、钱包（我的订阅、充值、我的订单、兑换、邀请返利）、账户（个人资料、MCP）、更多（后台加的自定义菜单）。
+- 菜单项、顺序、显示开关和简洁模式规则都没动；某一组的项全部被隐藏时，这个组标题也不显示。
+- 菜单收起时，组标题变成一条细线。
+- 管理员菜单不变。
