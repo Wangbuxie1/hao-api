@@ -108,7 +108,8 @@ describe('HomeView compact mode', () => {
     const wrapper = mountHome(settings)
 
     expect(wrapper.find('[data-testid="compact-home"]').exists()).toBe(false)
-    expect(wrapper.find('.terminal-container').exists()).toBe(true)
+    // 豪API 二开：默认首页换成了 HaoLanding
+    expect(wrapper.find('.hao-landing').exists()).toBe(true)
   })
 
   it('links unauthenticated visitors to login', () => {
