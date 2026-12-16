@@ -1,13 +1,15 @@
 <template>
-  <AuthLayout>
+  <AuthLayout stage="register">
     <div class="space-y-6">
-      <!-- Title -->
-      <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-          {{ t('auth.createAccount') }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
-          {{ t('auth.signUpToStart', { siteName }) }}
+      <!-- 标题（豪API 二开：设计稿 hao/design/register.html） -->
+      <div class="hao-head">
+        <p v-if="emailVerifyEnabled && registrationEnabled" class="hao-step">
+          {{ t('hao.auth.stepOf', { n: 1, total: 2 }) }}
+        </p>
+        <h2>{{ t('hao.auth.registerTitle', { name: siteName }) }}</h2>
+        <p class="hao-sub">
+          {{ t('auth.alreadyHaveAccount') }}
+          <router-link to="/login" class="hao-link">{{ t('hao.auth.signInCta') }}</router-link>
         </p>
       </div>
 
@@ -27,16 +29,16 @@
       </div>
 
       <!-- Registration Form -->
-      <form v-else @submit.prevent="handleRegister" class="space-y-5">
-        <!-- Email Input -->
+      <form
+        v-else
+        @submit.prevent="handleRegister"
+        class="space-y-5"
+        :class="{ 'hao-shake': shaking }"
+        novalidate
+      >
+        <!-- Email Input：浮动标签 -->
         <div>
-          <label for="email" class="input-label">
-            {{ t('auth.emailLabel') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="mail" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
+          <div class="hao-field" :class="{ err: errors.email }">
             <input
               id="email"
               v-model="formData.email"
@@ -45,22 +47,17 @@
               autofocus
               autocomplete="email"
               :disabled="registrationActionDisabled"
-              class="input pl-11"
               :class="{ 'input-error': errors.email }"
-              :placeholder="t('auth.emailPlaceholder')"
+              placeholder=" "
             />
+            <label for="email">{{ t('auth.emailLabel') }}</label>
           </div>
+          <p v-if="errors.email" class="hao-msg">{{ errors.email }}</p>
         </div>
 
-        <!-- Password Input -->
+        <!-- Password Input：输入时左侧墨镜变暗，点墨镜按钮两个密码框一起显示 -->
         <div>
-          <label for="password" class="input-label">
-            {{ t('auth.passwordLabel') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
+          <div class="hao-field pw" :class="{ err: errors.password }">
             <input
               id="password"
               v-model="formData.password"
@@ -68,34 +65,33 @@
               required
               autocomplete="new-password"
               :disabled="registrationActionDisabled"
-              class="input pl-11 pr-11"
               :class="{ 'input-error': errors.password }"
-              :placeholder="t('auth.createPasswordPlaceholder')"
+              placeholder=" "
+              @focus="passwordFocused = true"
+              @blur="passwordFocused = false"
             />
-            <button
-              type="button"
+            <label for="password">{{ t('auth.passwordLabel') }}</label>
+            <HaoEye
+              :on="showPassword"
               :disabled="registrationActionDisabled"
-              @click="showPassword = !showPassword"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
-            >
-              <Icon v-if="showPassword" name="eyeOff" size="md" />
-              <Icon v-else name="eye" size="md" />
-            </button>
+              @toggle="togglePasswords"
+            />
           </div>
-          <p class="input-hint">
-            {{ t('auth.passwordHint') }}
-          </p>
+          <p v-if="errors.password" class="hao-msg">{{ errors.password }}</p>
+          <!-- 密码强度：有点虚 / 还行 / 够豪 -->
+          <div v-if="formData.password" class="hao-meter" :data-l="passwordLevel" aria-live="polite">
+            <span aria-hidden="true"><b></b><b></b><b></b></span>
+            <em>{{ passwordLevelText }}</em>
+          </div>
+          <p v-else class="hao-hint">{{ t('auth.passwordHint') }}</p>
         </div>
 
-        <!-- Confirm Password Input -->
+        <!-- Confirm Password Input：两次一致时打勾 -->
         <div>
-          <label for="confirmPassword" class="input-label">
-            {{ t('auth.confirmPassword') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="lock" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
+          <div
+            class="hao-field st"
+            :class="{ err: errors.confirmPassword, good: passwordsMatch && !errors.confirmPassword }"
+          >
             <input
               id="confirmPassword"
               v-model="confirmPassword"
@@ -103,136 +99,115 @@
               required
               autocomplete="new-password"
               :disabled="registrationActionDisabled"
-              class="input pl-11 pr-11"
               :class="{ 'input-error': errors.confirmPassword }"
-              :placeholder="t('auth.confirmPasswordPlaceholder')"
+              placeholder=" "
+              @focus="passwordFocused = true"
+              @blur="passwordFocused = false"
             />
-            <button
-              type="button"
-              :disabled="registrationActionDisabled"
-              @click="showConfirmPassword = !showConfirmPassword"
-              class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-gray-400 transition-colors hover:text-gray-600 dark:hover:text-dark-300"
-            >
-              <Icon v-if="showConfirmPassword" name="eyeOff" size="md" />
-              <Icon v-else name="eye" size="md" />
-            </button>
+            <label for="confirmPassword">{{ t('hao.auth.confirmPasswordLabel') }}</label>
+            <svg class="hao-tick" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="10" fill="#30d158" />
+              <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
+          <p v-if="errors.confirmPassword" class="hao-msg">{{ errors.confirmPassword }}</p>
         </div>
 
         <!-- Invitation Code Input (Required when enabled) -->
         <div v-if="invitationCodeEnabled">
-          <label for="invitation_code" class="input-label">
-            {{ t('auth.invitationCodeLabel') }}
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="key" size="md" :class="invitationValidation.valid ? 'text-green-500' : 'text-gray-400 dark:text-dark-500'" />
-            </div>
+          <div
+            class="hao-field st"
+            :class="{
+              good: invitationValidation.valid,
+              err: invitationValidation.invalid || errors.invitation_code
+            }"
+          >
             <input
               id="invitation_code"
               v-model="formData.invitation_code"
               type="text"
+              autocomplete="off"
               :disabled="registrationActionDisabled"
-              class="input pl-11 pr-10"
-              :class="{
-                'border-green-500 focus:border-green-500 focus:ring-green-500': invitationValidation.valid,
-                'border-red-500 focus:border-red-500 focus:ring-red-500': invitationValidation.invalid || errors.invitation_code
-              }"
-              :placeholder="t('auth.invitationCodePlaceholder')"
+              placeholder=" "
               @input="handleInvitationCodeInput"
             />
-            <!-- Validation indicator -->
-            <div v-if="invitationValidating" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <svg class="h-4 w-4 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </div>
-            <div v-else-if="invitationValidation.valid" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <Icon name="checkCircle" size="md" class="text-green-500" />
-            </div>
-            <div v-else-if="invitationValidation.invalid || errors.invitation_code" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <Icon name="exclamationCircle" size="md" class="text-red-500" />
-            </div>
+            <label for="invitation_code">{{ t('auth.invitationCodeLabel') }}</label>
+            <span v-if="invitationValidating" class="hao-state spin" aria-hidden="true"></span>
+            <svg v-else class="hao-tick" viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="10" fill="#30d158" />
+              <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
           </div>
-          <!-- Invitation code validation result -->
-          <transition name="fade">
-            <div v-if="invitationValidation.valid" class="mt-2 flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 dark:bg-green-900/20">
-              <Icon name="checkCircle" size="sm" class="text-green-600 dark:text-green-400" />
-              <span class="text-sm text-green-700 dark:text-green-400">
-                {{ t('auth.invitationCodeValid') }}
-              </span>
-            </div>
-          </transition>
+          <p v-if="invitationValidation.valid" class="hao-ok">{{ t('auth.invitationCodeValid') }}</p>
+          <p v-else-if="errors.invitation_code" class="hao-msg">{{ errors.invitation_code }}</p>
+          <p v-else-if="invitationValidation.invalid && invitationValidation.message" class="hao-msg">
+            {{ invitationValidation.message }}
+          </p>
         </div>
 
-        <!-- Affiliate Invitation Code Input (Optional) -->
-        <div v-else-if="affiliateEnabled" data-testid="affiliate-invitation-field">
-          <label for="affiliate_code" class="input-label">
-            {{ t('auth.invitationCodeLabel') }}
-            <span class="ml-1 text-xs font-normal text-gray-400 dark:text-dark-500">({{ t('common.optional') }})</span>
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="key" size="md" class="text-gray-400 dark:text-dark-500" />
-            </div>
-            <input
-              id="affiliate_code"
-              v-model="formData.aff_code"
-              type="text"
-              :disabled="registrationActionDisabled"
-              class="input pl-11"
-              :placeholder="t('auth.invitationCodePlaceholder')"
-            />
-          </div>
-        </div>
+        <!-- 选填的邀请码、优惠码：收在“有邀请码或优惠码？”里，带了码就自动展开 -->
+        <div v-if="hasOptionalCodes">
+          <button
+            type="button"
+            class="hao-more"
+            :aria-expanded="codesOpen"
+            aria-controls="hao-codes"
+            @click="codesOpen = !codesOpen"
+          >
+            {{ invitationCodeEnabled ? t('hao.auth.havePromo') : t('hao.auth.haveCodes') }}
+          </button>
+          <div v-show="codesOpen" id="hao-codes" class="hao-fold">
+            <div>
+              <!-- Affiliate Invitation Code Input (Optional) -->
+              <div v-if="!invitationCodeEnabled && affiliateEnabled" data-testid="affiliate-invitation-field">
+                <div class="hao-field">
+                  <input
+                    id="affiliate_code"
+                    v-model="formData.aff_code"
+                    type="text"
+                    autocomplete="off"
+                    :disabled="registrationActionDisabled"
+                    placeholder=" "
+                  />
+                  <label for="affiliate_code">
+                    {{ t('auth.invitationCodeLabel') }}（{{ t('common.optional') }}）
+                  </label>
+                </div>
+              </div>
 
-        <!-- Promo Code Input (Optional) -->
-        <div v-if="promoCodeEnabled">
-          <label for="promo_code" class="input-label">
-            {{ t('auth.promoCodeLabel') }}
-            <span class="ml-1 text-xs font-normal text-gray-400 dark:text-dark-500">({{ t('common.optional') }})</span>
-          </label>
-          <div class="relative">
-            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <Icon name="gift" size="md" :class="promoValidation.valid ? 'text-green-500' : 'text-gray-400 dark:text-dark-500'" />
-            </div>
-            <input
-              id="promo_code"
-              v-model="formData.promo_code"
-              type="text"
-              :disabled="registrationActionDisabled"
-              class="input pl-11 pr-10"
-              :class="{
-                'border-green-500 focus:border-green-500 focus:ring-green-500': promoValidation.valid,
-                'border-red-500 focus:border-red-500 focus:ring-red-500': promoValidation.invalid
-              }"
-              :placeholder="t('auth.promoCodePlaceholder')"
-              @input="handlePromoCodeInput"
-            />
-            <!-- Validation indicator -->
-            <div v-if="promoValidating" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <svg class="h-4 w-4 animate-spin text-gray-400" fill="none" viewBox="0 0 24 24">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-            </div>
-            <div v-else-if="promoValidation.valid" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <Icon name="checkCircle" size="md" class="text-green-500" />
-            </div>
-            <div v-else-if="promoValidation.invalid" class="absolute inset-y-0 right-0 flex items-center pr-3.5">
-              <Icon name="exclamationCircle" size="md" class="text-red-500" />
+              <!-- Promo Code Input (Optional) -->
+              <div v-if="promoCodeEnabled">
+                <div
+                  class="hao-field st"
+                  :class="{ good: promoValidation.valid, err: promoValidation.invalid }"
+                >
+                  <input
+                    id="promo_code"
+                    v-model="formData.promo_code"
+                    type="text"
+                    autocomplete="off"
+                    :disabled="registrationActionDisabled"
+                    placeholder=" "
+                    @input="handlePromoCodeInput"
+                  />
+                  <label for="promo_code">
+                    {{ t('auth.promoCodeLabel') }}（{{ t('common.optional') }}）
+                  </label>
+                  <span v-if="promoValidating" class="hao-state spin" aria-hidden="true"></span>
+                  <svg v-else class="hao-tick" viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="10" fill="#30d158" />
+                    <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </div>
+                <p v-if="promoValidation.valid" class="hao-ok">
+                  {{ t('auth.promoCodeValid', { amount: promoValidation.bonusAmount?.toFixed(2) }) }}
+                </p>
+                <p v-else-if="promoValidation.invalid && promoValidation.message" class="hao-msg">
+                  {{ promoValidation.message }}
+                </p>
+              </div>
             </div>
           </div>
-          <!-- Promo code validation result -->
-          <transition name="fade">
-            <div v-if="promoValidation.valid" class="mt-2 flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 dark:bg-green-900/20">
-              <Icon name="gift" size="sm" class="text-green-600 dark:text-green-400" />
-              <span class="text-sm text-green-700 dark:text-green-400">
-                {{ t('auth.promoCodeValid', { amount: promoValidation.bonusAmount?.toFixed(2) }) }}
-              </span>
-            </div>
-          </transition>
         </div>
 
         <!-- Turnstile Widget -->
@@ -270,7 +245,7 @@
         <button
           type="submit"
           :disabled="registrationActionDisabled || (turnstileEnabled && !turnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary hao-go w-full"
         >
           <svg
             v-if="isLoading"
@@ -292,7 +267,6 @@
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          <Icon v-else name="userPlus" size="md" class="mr-2" />
           {{
             isLoading
               ? t('auth.processing')
@@ -301,17 +275,10 @@
                 : t('auth.createAccount')
           }}
         </button>
-
       </form>
 
       <div v-if="showOAuthLogin" class="space-y-3 pt-1">
-        <div class="flex items-center gap-3">
-          <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
-          <span class="text-xs text-gray-500 dark:text-dark-400">
-            {{ t('auth.oauthOrContinue') }}
-          </span>
-          <div class="h-px flex-1 bg-gray-200 dark:bg-dark-700"></div>
-        </div>
+        <div class="hao-or">{{ t('auth.oauthOrContinue') }}</div>
 
         <EmailOAuthButtons
           :disabled="registrationActionDisabled"
@@ -348,19 +315,6 @@
         />
       </div>
     </div>
-
-    <!-- Footer -->
-    <template #footer>
-      <p class="text-gray-500 dark:text-dark-400">
-        {{ t('auth.alreadyHaveAccount') }}
-        <router-link
-          to="/login"
-          class="font-medium text-primary-600 transition-colors hover:text-primary-500 dark:text-primary-400 dark:hover:text-primary-300"
-        >
-          {{ t('auth.signIn') }}
-        </router-link>
-      </p>
-    </template>
   </AuthLayout>
 </template>
 
@@ -376,6 +330,8 @@ import EmailOAuthButtons from '@/components/auth/EmailOAuthButtons.vue'
 import LoginAgreementPrompt from '@/components/auth/LoginAgreementPrompt.vue'
 import Icon from '@/components/icons/Icon.vue'
 import TurnstileWidget from '@/components/CaptchaChallenge.vue'
+import HaoEye from '@/components/hao/HaoEye.vue'
+import { provideHaoAuthStage } from '@/composables/useHaoAuthStage'
 import { useAuthStore, useAppStore } from '@/stores'
 import {
   buildOAuthLoginStartURL,
@@ -548,6 +504,76 @@ watch(validationToastMessage, (value, previousValue) => {
   }
 })
 
+// ==================== 豪API 二开：墨镜表情、密码强度、选填码折叠、出错抖一下 ====================
+
+const haoMood = provideHaoAuthStage()
+const passwordFocused = ref(false)
+const shaking = ref(false)
+const codesOpen = ref(false)
+let shakeTimer: ReturnType<typeof setTimeout> | null = null
+
+const hasOptionalCodes = computed(
+  () => promoCodeEnabled.value || (!invitationCodeEnabled.value && affiliateEnabled.value)
+)
+
+// 密码强度：0 = 没填，1 = 有点虚，2 = 还行，3 = 够豪（只做提示，不拦注册）
+const passwordLevel = computed(() => {
+  const value = formData.password
+  if (!value) return 0
+  if (value.length < 6) return 1
+  let score = 1
+  if (value.length >= 10) score++
+  if (/[A-Z]/.test(value) && /[a-z]/.test(value)) score++
+  if (/\d/.test(value)) score++
+  if (/[^\w]/.test(value)) score++
+  return score >= 4 ? 3 : score >= 2 ? 2 : 1
+})
+const passwordLevelText = computed(() => {
+  if (passwordLevel.value === 3) return t('hao.auth.strength3')
+  if (passwordLevel.value === 2) return t('hao.auth.strength2')
+  if (passwordLevel.value === 1) return t('hao.auth.strength1')
+  return ''
+})
+const passwordsMatch = computed(
+  () => Boolean(confirmPassword.value) && confirmPassword.value === formData.password
+)
+
+function togglePasswords(): void {
+  showPassword.value = !showPassword.value
+  showConfirmPassword.value = showPassword.value
+}
+
+function shakeForm(): void {
+  shaking.value = false
+  if (shakeTimer) clearTimeout(shakeTimer)
+  requestAnimationFrame(() => {
+    shaking.value = true
+    shakeTimer = setTimeout(() => (shaking.value = false), 460)
+  })
+}
+
+// 输入密码时墨镜变暗，显示密码时墨镜推上去；注册成功后保持“开心”
+watch([passwordFocused, showPassword], ([focused, shown]) => {
+  if (haoMood.value === 'happy') return
+  haoMood.value = shown ? 'peek' : focused ? 'shy' : ''
+})
+
+// 链接里带了邀请码或优惠码时，自动展开
+watch(
+  () => [formData.aff_code, formData.promo_code],
+  ([aff, promo]) => {
+    if (aff || promo) codesOpen.value = true
+  },
+  { immediate: true }
+)
+
+watch(validationToastMessage, (value) => {
+  if (value) shakeForm()
+})
+watch(errorMessage, (value) => {
+  if (value) shakeForm()
+})
+
 function syncAffiliateReferralCode(): string {
   const code = resolveAffiliateReferralCode(route.query.aff, route.query.aff_code)
   if (code) {
@@ -622,6 +648,9 @@ onUnmounted(() => {
   }
   if (invitationValidateTimeout) {
     clearTimeout(invitationValidateTimeout)
+  }
+  if (shakeTimer) {
+    clearTimeout(shakeTimer)
   }
 })
 
@@ -1089,6 +1118,7 @@ async function handleRegister(): Promise<void> {
     })
     clearAffiliateReferralCode()
 
+    haoMood.value = 'happy'
     // Show success toast
     appStore.showSuccess(t('auth.accountCreatedSuccess', { siteName: siteName.value }))
 
@@ -1118,6 +1148,8 @@ function buildRegistrationErrorMessage(error: unknown, fallback: string): string
   return buildAuthErrorMessage(error, { fallback })
 }
 </script>
+
+<style scoped src="../../components/hao/hao-auth-form.css"></style>
 
 <style scoped>
 .fade-enter-active,

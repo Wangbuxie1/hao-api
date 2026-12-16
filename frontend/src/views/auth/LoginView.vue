@@ -45,26 +45,11 @@
               @blur="passwordFocused = false"
             />
             <label for="password">{{ t('auth.passwordLabel') }}</label>
-            <button
-              type="button"
-              class="hao-eye"
-              :class="{ on: showPassword }"
-              :aria-label="showPassword ? t('hao.auth.hidePassword') : t('hao.auth.showPassword')"
-              :aria-pressed="showPassword"
+            <HaoEye
+              :on="showPassword"
               :disabled="authActionDisabled"
-              @mousedown.prevent
-              @click="showPassword = !showPassword"
-            >
-              <svg viewBox="0 0 32 32" aria-hidden="true">
-                <path d="M7 21c2.4-3 5.4-4.5 9-4.5s6.6 1.5 9 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-                <circle cx="11" cy="22" r="1.8" fill="currentColor" />
-                <circle cx="21" cy="22" r="1.8" fill="currentColor" />
-                <g class="lens">
-                  <path d="M4 12h11v2.2c0 3-1.8 4-5.2 4S4 17.2 4 14.2Z M17 12h11v2.2c0 3-1.8 4-5.2 4S17 17.2 17 14.2Z" fill="currentColor" />
-                  <path d="M15 13h2" stroke="currentColor" stroke-width="2" />
-                </g>
-              </svg>
-            </button>
+              @toggle="showPassword = !showPassword"
+            />
           </div>
           <p v-if="errors.password" class="hao-msg">{{ errors.password }}</p>
           <div class="mt-2 flex items-center justify-end">
@@ -232,6 +217,7 @@ import type {
 } from '@/types'
 import { extractI18nErrorMessage } from '@/utils/apiError'
 import { provideHaoAuthStage } from '@/composables/useHaoAuthStage'
+import HaoEye from '@/components/hao/HaoEye.vue'
 import { clearAllAffiliateReferralCodes } from '@/utils/oauthAffiliate'
 
 const { t } = useI18n()
@@ -749,149 +735,9 @@ function handle2FACancel(): void {
 }
 </script>
 
-<style scoped>
-/* ---------- 豪API 二开：登录表单 ---------- */
-.hao-head h2 {
-  margin: 0;
-  font-size: clamp(32px, 3vw, 40px);
-  line-height: 1.1;
-  font-weight: 800;
-}
-.hao-sub {
-  margin: 10px 0 30px;
-  font-size: 17px;
-  color: var(--mute, #6e6e73);
-}
-.hao-link {
-  color: var(--blue, #0071e3);
-  font-weight: 500;
-}
-.hao-link:hover {
-  text-decoration: underline;
-}
-.hao-field {
-  position: relative;
-}
-.hao-field input {
-  width: 100%;
-  height: 60px;
-  border-radius: 14px;
-  border: 1px solid var(--field, #d2d2d7);
-  padding: 24px 16px 6px;
-  font: inherit;
-  font-size: 17px;
-  background: var(--bg, #fff);
-  color: var(--ink, #1d1d1f);
-  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
-}
-.hao-field input:focus {
-  outline: none;
-  border-color: var(--blue, #0071e3);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
-}
-.hao-field input:disabled {
-  opacity: 0.6;
-}
-.hao-field label {
-  position: absolute;
-  left: 17px;
-  top: 19px;
-  color: #86868b;
-  font-size: 17px;
-  pointer-events: none;
-  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s;
-}
-.hao-field input:focus + label,
-.hao-field input:not(:placeholder-shown) + label,
-.hao-field input:-webkit-autofill + label {
-  top: 9px;
-  font-size: 12px;
-}
-.hao-field input:focus + label {
-  color: var(--blue, #0071e3);
-}
-.hao-field.pw input {
-  padding-right: 56px;
-}
-.hao-field.err input {
-  border-color: var(--red, #e30000);
-  box-shadow: 0 0 0 4px rgba(227, 0, 0, 0.08);
-}
-.hao-field.err label {
-  color: var(--red, #e30000);
-}
-.hao-msg {
-  margin: 6px 2px 0;
-  font-size: 13px;
-  color: var(--red, #e30000);
-}
-.hao-eye {
-  position: absolute;
-  right: 6px;
-  top: 8px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  cursor: pointer;
-  display: grid;
-  place-items: center;
-  color: #86868b;
-  transition: background 0.2s, color 0.2s;
-}
-.hao-eye:hover {
-  background: var(--bg2, #f5f5f7);
-  color: var(--ink, #1d1d1f);
-}
-.hao-eye svg {
-  width: 26px;
-  height: 26px;
-}
-.hao-eye .lens {
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.hao-eye.on .lens {
-  transform: translateY(-5px) rotate(-6deg);
-}
-.hao-go {
-  min-height: 54px !important;
-  margin-top: 6px;
-}
-.hao-or {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 8px 0 4px;
-  font-size: 13px;
-  color: #86868b;
-}
-.hao-or::before,
-.hao-or::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--line, rgba(0, 0, 0, 0.08));
-}
-.hao-shake {
-  animation: hao-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-}
-@keyframes hao-shake {
-  20%,
-  60% {
-    transform: translateX(-8px);
-  }
-  40%,
-  80% {
-    transform: translateX(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .hao-shake {
-    animation: none;
-  }
-}
+<style scoped src="../../components/hao/hao-auth-form.css"></style>
 
+<style scoped>
 .fade-enter-active,
 .fade-leave-active {
   transition: all 0.3s ease;

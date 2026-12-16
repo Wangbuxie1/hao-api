@@ -1,14 +1,18 @@
 <template>
-  <AuthLayout>
+  <AuthLayout stage="register">
     <div class="space-y-6">
-      <!-- Title -->
-      <div class="text-center">
-        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">
-          {{ t('auth.verifyYourEmail') }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-500 dark:text-dark-400">
+      <!-- 标题（豪API 二开：设计稿 hao/design/register.html 第 2 步） -->
+      <div class="hao-head">
+        <button type="button" class="hao-back" @click="handleBack">
+          {{ t('auth.backToRegistration') }}
+        </button>
+        <p v-if="hasRegisterData && !pendingAuthToken" class="hao-step">
+          {{ t('hao.auth.stepOf', { n: 2, total: 2 }) }}
+        </p>
+        <h2>{{ t('auth.verifyYourEmail') }}</h2>
+        <p class="hao-sub">
           {{ t('auth.sendCodeDesc') }}
-          <span class="font-medium text-gray-700 dark:text-gray-300">{{ email }}</span>
+          <b class="hao-email">{{ email }}</b>
         </p>
       </div>
 
@@ -29,41 +33,42 @@
       </div>
 
       <!-- Verification Form -->
-      <form v-else @submit.prevent="handleVerify" class="space-y-5">
-        <!-- Verification Code Input -->
-        <div>
-          <label for="code" class="input-label text-center">
-            {{ t('auth.verificationCode') }}
-          </label>
-          <input
-            id="code"
-            v-model="verifyCode"
-            type="text"
-            required
-            autocomplete="one-time-code"
-            inputmode="numeric"
-            maxlength="6"
-            :disabled="isLoading"
-            class="input py-3 text-center font-mono text-xl tracking-[0.5em]"
-            :class="{ 'input-error': errors.code }"
-            placeholder="000000"
-          />
-          <p class="input-hint text-center">{{ t('auth.verificationCodeHint') }}</p>
+      <form
+        v-else
+        @submit.prevent="handleVerify"
+        class="space-y-5"
+        :class="{ 'hao-shake': shaking }"
+        novalidate
+      >
+        <!-- Code Status：已发送 -->
+        <div v-if="codeSent" class="hao-sent">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="10" fill="#0071e3" />
+            <path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>{{ t('auth.codeSentSuccess') }}</span>
         </div>
 
-        <!-- Code Status -->
-        <div
-          v-if="codeSent"
-          class="rounded-xl border border-green-200 bg-green-50 p-4 dark:border-green-800/50 dark:bg-green-900/20"
-        >
-          <div class="flex items-start gap-3">
-            <div class="flex-shrink-0">
-              <Icon name="checkCircle" size="md" class="text-green-500" />
-            </div>
-            <p class="text-sm text-green-700 dark:text-green-400">
-              {{ t('auth.codeSentSuccess') }}
-            </p>
+        <!-- Verification Code Input：6 位数字，等宽大字 -->
+        <div>
+          <div class="hao-field hao-code" :class="{ err: errors.code }">
+            <input
+              id="code"
+              v-model="verifyCode"
+              type="text"
+              required
+              autofocus
+              autocomplete="one-time-code"
+              inputmode="numeric"
+              maxlength="6"
+              :disabled="isLoading"
+              :class="{ 'input-error': errors.code }"
+              :aria-label="t('auth.verificationCode')"
+              placeholder="000000"
+            />
           </div>
+          <p v-if="errors.code" class="hao-msg">{{ errors.code }}</p>
+          <p v-else class="hao-hint">{{ t('auth.verificationCodeHint') }}</p>
         </div>
 
         <!-- Turnstile Widget for Resend -->
@@ -105,11 +110,39 @@
           />
         </div>
 
+        <!-- Resend Code：没收到？倒计时后可重新发送 -->
+        <div class="hao-resend">
+          <span>{{ t('hao.auth.noCode') }}</span>
+          <button
+            v-if="countdown > 0"
+            type="button"
+            class="hao-linkbtn"
+            disabled
+          >
+            {{ t('auth.resendCountdown', { countdown }) }}
+          </button>
+          <button
+            v-else
+            type="button"
+            class="hao-linkbtn"
+            @click="handleResendCode"
+            :disabled="
+              isSendingCode || (turnstileEnabled && showResendTurnstile && !resendTurnstileToken)
+            "
+          >
+            <span v-if="isSendingCode">{{ t('auth.sendingCode') }}</span>
+            <span v-else-if="captchaEnabled && !showResendTurnstile">
+              {{ t('auth.clickToResend') }}
+            </span>
+            <span v-else>{{ t('auth.resendCode') }}</span>
+          </button>
+        </div>
+
         <!-- Submit Button -->
         <button
           type="submit"
           :disabled="isLoading || !verifyCode || (pendingOAuthCreateTurnstileRequired && !createAccountTurnstileToken)"
-          class="btn btn-primary w-full"
+          class="btn btn-primary hao-go w-full"
         >
           <svg
             v-if="isLoading"
@@ -131,49 +164,10 @@
               d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
             ></path>
           </svg>
-          <Icon v-else name="checkCircle" size="md" class="mr-2" />
           {{ isLoading ? t('auth.verifying') : t('auth.verifyAndCreate') }}
         </button>
-
-        <!-- Resend Code -->
-        <div class="text-center">
-          <button
-            v-if="countdown > 0"
-            type="button"
-            disabled
-            class="cursor-not-allowed text-sm text-gray-400 dark:text-dark-500"
-          >
-            {{ t('auth.resendCountdown', { countdown }) }}
-          </button>
-          <button
-            v-else
-            type="button"
-            @click="handleResendCode"
-            :disabled="
-              isSendingCode || (turnstileEnabled && showResendTurnstile && !resendTurnstileToken)
-            "
-            class="text-sm text-primary-600 transition-colors hover:text-primary-500 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400 dark:hover:text-primary-300"
-          >
-            <span v-if="isSendingCode">{{ t('auth.sendingCode') }}</span>
-            <span v-else-if="captchaEnabled && !showResendTurnstile">
-              {{ t('auth.clickToResend') }}
-            </span>
-            <span v-else>{{ t('auth.resendCode') }}</span>
-          </button>
-        </div>
       </form>
     </div>
-
-    <!-- Footer -->
-    <template #footer>
-      <button
-        @click="handleBack"
-        class="flex items-center gap-2 text-gray-500 transition-colors hover:text-gray-700 dark:text-dark-400 dark:hover:text-gray-300"
-      >
-        <Icon name="arrowLeft" size="sm" />
-        {{ t('auth.backToRegistration') }}
-      </button>
-    </template>
   </AuthLayout>
 </template>
 
@@ -184,6 +178,7 @@ import { useI18n } from 'vue-i18n'
 import { AuthLayout } from '@/components/layout'
 import Icon from '@/components/icons/Icon.vue'
 import TurnstileWidget from '@/components/CaptchaChallenge.vue'
+import { provideHaoAuthStage } from '@/composables/useHaoAuthStage'
 import { useAuthStore, useAppStore } from '@/stores'
 import {
   persistOAuthTokenContext,
@@ -308,6 +303,31 @@ const errors = ref({
 const validationToastMessage = computed(
   () => errors.value.code || errors.value.turnstile || ''
 )
+
+// ==================== 豪API 二开：验证成功时墨镜“开心”，出错时表单抖一下 ====================
+
+const haoMood = provideHaoAuthStage()
+const shaking = ref(false)
+let shakeTimer: ReturnType<typeof setTimeout> | null = null
+
+function shakeForm(): void {
+  shaking.value = false
+  if (shakeTimer) clearTimeout(shakeTimer)
+  requestAnimationFrame(() => {
+    shaking.value = true
+    shakeTimer = setTimeout(() => (shaking.value = false), 460)
+  })
+}
+
+watch(validationToastMessage, (value) => {
+  if (value) shakeForm()
+})
+watch(errorMessage, (value) => {
+  if (value) shakeForm()
+})
+onUnmounted(() => {
+  if (shakeTimer) clearTimeout(shakeTimer)
+})
 const pendingOAuthCreateTurnstileRequired = computed(
   () => isPendingOAuthFlow() && turnstileEnabled.value
 )
@@ -740,6 +760,7 @@ async function handleVerify(): Promise<void> {
     clearAllAffiliateReferralCodes()
 
     // Show success toast
+    haoMood.value = 'happy'
     appStore.showSuccess(t('auth.accountCreatedSuccess', { siteName: siteName.value }))
 
     // Redirect to dashboard
@@ -793,7 +814,14 @@ function buildRegistrationErrorMessage(error: unknown, fallback: string): string
 }
 </script>
 
+<style scoped src="../../components/hao/hao-auth-form.css"></style>
+
 <style scoped>
+.hao-email {
+  font-weight: 600;
+  color: var(--ink, #1d1d1f);
+  word-break: break-all;
+}
 .fade-enter-active,
 .fade-leave-active {
   transition: all 0.3s ease;

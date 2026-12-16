@@ -1,0 +1,313 @@
+/* ---------- 豪API 二开：登录 / 注册 / 邮箱验证共用的表单样式 ---------- */
+/* 设计稿：hao/design/login.html、hao/design/register.html */
+.hao-head h2 {
+  margin: 0;
+  font-size: clamp(32px, 3vw, 40px);
+  line-height: 1.1;
+  font-weight: 800;
+}
+.hao-sub {
+  margin: 10px 0 30px;
+  font-size: 17px;
+  color: var(--mute, #6e6e73);
+}
+.hao-link {
+  color: var(--blue, #0071e3);
+  font-weight: 500;
+}
+.hao-link:hover {
+  text-decoration: underline;
+}
+.hao-field {
+  position: relative;
+}
+.hao-field input {
+  width: 100%;
+  height: 60px;
+  border-radius: 14px;
+  border: 1px solid var(--field, #d2d2d7);
+  padding: 24px 16px 6px;
+  font: inherit;
+  font-size: 17px;
+  background: var(--bg, #fff);
+  color: var(--ink, #1d1d1f);
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+}
+.hao-field input:focus {
+  outline: none;
+  border-color: var(--blue, #0071e3);
+  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.14);
+}
+.hao-field input:disabled {
+  opacity: 0.6;
+}
+.hao-field label {
+  position: absolute;
+  left: 17px;
+  top: 19px;
+  color: #86868b;
+  font-size: 17px;
+  pointer-events: none;
+  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s;
+}
+.hao-field input:focus + label,
+.hao-field input:not(:placeholder-shown) + label,
+.hao-field input:-webkit-autofill + label {
+  top: 9px;
+  font-size: 12px;
+}
+.hao-field input:focus + label {
+  color: var(--blue, #0071e3);
+}
+.hao-field.pw input {
+  padding-right: 56px;
+}
+.hao-field.err input {
+  border-color: var(--red, #e30000);
+  box-shadow: 0 0 0 4px rgba(227, 0, 0, 0.08);
+}
+.hao-field.err label {
+  color: var(--red, #e30000);
+}
+.hao-msg {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  color: var(--red, #e30000);
+}
+.hao-go {
+  min-height: 54px !important;
+  margin-top: 6px;
+}
+.hao-or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: #86868b;
+}
+.hao-or::before,
+.hao-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line, rgba(0, 0, 0, 0.08));
+}
+.hao-shake {
+  animation: hao-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+@keyframes hao-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hao-shake {
+    animation: none;
+  }
+}
+
+/* 注册：第几步 */
+.hao-step {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue, #0071e3);
+}
+/* 字段右侧的状态：打勾、转圈、感叹号 */
+.hao-field.st input {
+  padding-right: 52px;
+}
+.hao-state {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.hao-state.spin {
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  border-top-color: var(--blue, #0071e3);
+  border-radius: 50%;
+  animation: hao-spin 0.8s linear infinite;
+}
+@keyframes hao-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hao-tick {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.hao-field.good .hao-tick,
+.hao-tick.show {
+  opacity: 1;
+  transform: none;
+}
+.hao-field.good input {
+  border-color: #30d158;
+}
+.hao-ok {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  color: #248a3d;
+}
+/* 密码强度：有点虚 / 还行 / 够豪 */
+.hao-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 2px 0;
+  height: 18px;
+  font-size: 13px;
+  color: #86868b;
+}
+.hao-meter span {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.hao-meter b {
+  height: 4px;
+  border-radius: 4px;
+  background: #e8e8ed;
+  transition: background 0.3s;
+}
+.hao-meter[data-l='1'] b:nth-child(1) {
+  background: #ff9f0a;
+}
+.hao-meter[data-l='2'] b:nth-child(-n + 2) {
+  background: #0a84ff;
+}
+.hao-meter[data-l='3'] b {
+  background: #30d158;
+}
+.hao-meter em {
+  min-width: 4.5em;
+  text-align: right;
+  font-style: normal;
+  font-weight: 600;
+}
+.hao-meter[data-l='1'] em {
+  color: #c93400;
+}
+.hao-meter[data-l='2'] em {
+  color: var(--blue, #0071e3);
+}
+.hao-meter[data-l='3'] em {
+  color: #248a3d;
+}
+.hao-hint {
+  margin: 6px 2px 0;
+  font-size: 13px;
+  color: #86868b;
+}
+/* 可折叠的邀请码、优惠码 */
+.hao-more,
+.hao-back,
+.hao-linkbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--blue, #0071e3);
+  font: inherit;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hao-more::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hao-more[aria-expanded='true']::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+.hao-fold > div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 4px;
+}
+/* 邮箱验证：返回、已发送、重新发送 */
+.hao-back {
+  margin-bottom: 22px;
+}
+.hao-back::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+.hao-sent {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg2, #f5f5f7);
+  font-size: 14px;
+  color: var(--ink, #1d1d1f);
+}
+.hao-sent svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.hao-resend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--mute, #6e6e73);
+}
+.hao-linkbtn {
+  font-size: 14px;
+}
+.hao-linkbtn:disabled {
+  color: #86868b;
+  cursor: default;
+}
+.hao-code input {
+  height: 68px;
+  padding: 0 16px;
+  text-align: center;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  font: 600 28px ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.hao-code input::placeholder {
+  color: #c7c7cc;
+  letter-spacing: 0.5em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hao-state.spin {
+    animation-duration: 2s;
+  }
+}

@@ -9,6 +9,7 @@
 | 1 | 品牌：“墨镜豪”标志、默认图标和网页标题改为豪API；放入四个页面的设计稿 | `frontend/public/logo.svg`、`frontend/index.html`、`hao/` |
 | 2 | 首页：按设计稿 v5 换成豪API 首页，中英文文案齐全 | `frontend/src/components/hao/HaoLanding.vue`、`frontend/src/views/HomeView.vue`、`frontend/src/i18n/locales/*/hao.ts` |
 | 3 | 登录页：左右分栏、墨镜互动、浮动标签表单；所有登录类页面统一新外观 | `frontend/src/components/layout/AuthLayout.vue`、`frontend/src/views/auth/LoginView.vue`、`frontend/src/components/hao/HaoMark.vue`、`frontend/src/composables/useHaoAuthStage.ts` |
+| 4 | 注册页和邮箱验证页：同一套左右分栏外观，密码强度、两次密码打勾、选填码折叠；三个登录类页面共用一份表单样式 | `frontend/src/views/auth/RegisterView.vue`、`frontend/src/views/auth/EmailVerifyView.vue`、`frontend/src/components/hao/HaoEye.vue`、`frontend/src/components/hao/hao-auth-form.css` |
 
 ## 部署提示
 
@@ -41,3 +42,15 @@
 - `hao/brand/`：标志源文件（深色底图标、黑白字形、预览图）。
 - `hao/design/`：四个页面的可交互设计稿，直接用浏览器打开即可：首页、登录、注册、用户首页。
 - `hao/CHANGELOG.md`：本文件，每次改动的说明。
+
+## 注册页说明（步骤 4）
+
+- 左边写“成为豪友。”，右边是注册表单；标题“注册 豪API”跟后台站点名称走。
+- 密码下面有强度条：有点虚、还行、够豪。只是提示，不拦注册，最少 6 位的规则不变。
+- 第二次输入密码和第一次一致时，右边出现绿色对勾。点密码框右边的墨镜按钮，两个密码框一起显示或隐藏。
+- 后台要求邀请码时，邀请码框直接显示；选填的邀请码和优惠码收在“有邀请码或优惠码？”里，点开才显示。链接里带了码会自动展开。
+- 邮箱验证页：上方“返回注册”，下面是 6 位验证码大字输入框、“没收到？”和倒计时重发，逻辑和原版一样。
+- 后台开了邮箱验证时，两个页面显示“第 1 步，共 2 步”“第 2 步，共 2 步”。
+- 设计稿第 3 步的黑卡动画没有做进注册流程：注册成功后照原版直接进控制台，只把左边墨镜换成“开心”的样子。
+- 校验没过或接口报错时，表单会左右抖一下。
+- 三个页面的表单样式统一放在 `frontend/src/components/hao/hao-auth-form.css`，改一处三页一起变。
