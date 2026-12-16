@@ -42,3 +42,27 @@ describe('GroupOptionItem description layout', () => {
     expect(wrapper.find('[title]').attributes('title')).toBe(description)
   })
 })
+
+describe('GroupOptionItem live status', () => {
+  const mountWith = (liveStatus: unknown) =>
+    mount(GroupOptionItem, {
+      props: { name: 'G', platform: 'anthropic', liveStatus: liveStatus as never },
+      global: { stubs: { GroupBadge: true } },
+    })
+
+  it('不传状态时不显示', () => {
+    expect(mountWith(null).find('[data-test="group-live-status"]').exists()).toBe(false)
+  })
+
+  it('有数据时显示状态和成功率，并按状态上色', () => {
+    const pill = mountWith({ state: 'warning', errorRate: 0.031, ttftMs: 1200 }).get('[data-test="group-live-status"]')
+    expect(pill.classes()).toContain('is-warning')
+    expect(pill.text()).toContain('hao.gs.stateWarning')
+    expect(pill.text()).toContain('96.9%')
+  })
+
+  it('数据不足时只显示状态', () => {
+    const pill = mountWith({ state: 'unknown', errorRate: null, ttftMs: null }).get('[data-test="group-live-status"]')
+    expect(pill.text()).toBe('hao.gs.stateUnknown')
+  })
+})

@@ -91,6 +91,8 @@ export default {
       noMatch: 'No groups match the filters',
       retry: 'Retry',
       loadFailed: 'Could not load group status',
+      pillTitle: 'Last 90 min: {state}, success {success}, first token {ttft}',
+      pillNoData: 'Too few requests in the last 90 min to judge',
       rule: 'The health score weighs error rate, first-token speed and cache hits: 80 or more is normal, 50 to 80 is unstable, below 50 is a problem. Periods with fewer than {min} requests are not scored and show as no data.',
     },
     page: {

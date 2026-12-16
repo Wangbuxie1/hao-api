@@ -5,14 +5,24 @@
       class="flex min-w-0 flex-1 flex-col items-start"
       :title="description || undefined"
     >
-      <!-- Row 1: platform badge (name bold) -->
-      <GroupBadge
-        :name="name"
-        :platform="platform"
-        :subscription-type="subscriptionType"
-        :show-rate="false"
-        class="groupOptionItemBadge"
-      />
+      <!-- Row 1: platform badge (name bold) + 豪API 二开：分组当前状态 -->
+      <div class="flex min-w-0 max-w-full items-center gap-2">
+        <GroupBadge
+          :name="name"
+          :platform="platform"
+          :subscription-type="subscriptionType"
+          :show-rate="false"
+          class="groupOptionItemBadge min-w-0"
+        />
+        <span
+          v-if="liveStatus"
+          :class="['hao-live', 'is-' + liveStatus.state]"
+          :title="liveTitle"
+          data-test="group-live-status"
+        >
+          <i aria-hidden="true" />{{ liveText }}
+        </span>
+      </div>
       <!-- Row 2: description with top spacing -->
       <span
         v-if="description"
@@ -63,6 +73,8 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import GroupBadge from './GroupBadge.vue'
 import type { SubscriptionType, GroupPlatform } from '@/types'
+import type { GroupLiveStatus } from '@/composables/useGroupLiveStatus'
+import { formatMonitorMs, formatMonitorSuccessRateFromError } from '@/features/channel-monitor-v2/monitorFormat'
 import { useAppStore } from '@/stores/app'
 import { formatPeakRateWindow, serverTimezoneLabel } from '@/utils/peak-rate'
 
@@ -81,6 +93,8 @@ interface Props {
   description?: string | null
   selected?: boolean
   showCheckmark?: boolean
+  /** 豪API 二开：分组最近的状态，不传就不显示 */
+  liveStatus?: GroupLiveStatus | null
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -88,7 +102,39 @@ const props = withDefaults(defineProps<Props>(), {
   selected: false,
   showCheckmark: true,
   userRateMultiplier: null,
-  peakRateEnabled: false
+  peakRateEnabled: false,
+  liveStatus: null
+})
+
+function liveStateLabel(state: GroupLiveStatus['state']) {
+  switch (state) {
+    case 'healthy':
+      return t('hao.gs.stateHealthy')
+    case 'warning':
+      return t('hao.gs.stateWarning')
+    case 'critical':
+      return t('hao.gs.stateCritical')
+    default:
+      return t('hao.gs.stateUnknown')
+  }
+}
+
+const liveText = computed(() => {
+  const s = props.liveStatus
+  if (!s) return ''
+  if (s.state === 'unknown' || s.errorRate == null) return liveStateLabel(s.state)
+  return `${liveStateLabel(s.state)} ${formatMonitorSuccessRateFromError(s.errorRate)}`
+})
+
+const liveTitle = computed(() => {
+  const s = props.liveStatus
+  if (!s) return undefined
+  if (s.state === 'unknown' || s.errorRate == null) return t('hao.gs.pillNoData')
+  return t('hao.gs.pillTitle', {
+    state: liveStateLabel(s.state),
+    success: formatMonitorSuccessRateFromError(s.errorRate),
+    ttft: formatMonitorMs(s.ttftMs)
+  })
 })
 
 // Whether user has a custom rate different from default
@@ -139,6 +185,34 @@ const ratePillClass = computed(() => {
 </script>
 
 <style scoped>
+.hao-live {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #6e6e73;
+  background: #f2f2f4;
+}
+.hao-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c7c7cc;
+}
+.hao-live.is-healthy { color: #1a7f37; background: #e9f8ee; }
+.hao-live.is-healthy i { background: #34c759; }
+.hao-live.is-warning { color: #b25e00; background: #fff4e5; }
+.hao-live.is-warning i { background: #ff9f0a; }
+.hao-live.is-critical { color: #c9302c; background: #ffecea; }
+.hao-live.is-critical i { background: #ff3b30; }
+
 /* Bold the group name inside GroupBadge when used in dropdown option */
 .groupOptionItemBadge :deep(span.truncate) {
   font-weight: 600;
