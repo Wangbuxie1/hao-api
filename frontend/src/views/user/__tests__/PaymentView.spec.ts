@@ -288,6 +288,8 @@ async function mountSubscriptionPlanList(planCount: number) {
         },
         Teleport: true,
         Transition: false,
+        // 豪API 二开：充值账户卡改成了 HaoBlackCard，需要真实渲染才能看到卡上的文字
+        HaoBlackCard: false,
       },
     },
   })
