@@ -701,7 +701,7 @@ const flagAdminPayment = () => adminSettingsStore.paymentEnabled
 // withDashboard=true 时包含仪表盘（用户端），false 时不含（管理员的个人区已经有独立仪表盘入口）。
 //
 // 条目顺序：密钥 → 用量 → 订阅/支付 → 兑换/资料。
-// 豪API 二开：去掉了批量生图、可用渠道、渠道状态三个入口（页面代码保留；渠道状态后续改成分组状态单独做）。
+// 豪API 二开：去掉了批量生图、可用渠道、渠道状态三个入口（页面代码保留），渠道状态换成了新的分组状态页。
 function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   const items: NavItem[] = []
   if (withDashboard) {
@@ -710,6 +710,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
   items.push(
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
+    { path: '/group-status', label: t('hao.nav.groupStatus'), icon: SignalIcon, featureFlag: flagChannelMonitor },
     { path: '/subscriptions', label: t('nav.mySubscriptions'), icon: CreditCardIcon, hideInSimpleMode: true, featureFlag: flagSubscription },
     { path: '/purchase', label: purchaseNavLabel.value, icon: RechargeSubscriptionIcon, hideInSimpleMode: true, featureFlag: flagPayment },
     { path: '/orders', label: t('nav.myOrders'), icon: OrderListIcon, hideInSimpleMode: true, featureFlag: flagPayment },
@@ -741,6 +742,7 @@ type UserNavGroup = '' | 'call' | 'wallet' | 'account' | 'more'
 const USER_NAV_GROUPS: Record<string, UserNavGroup> = {
   '/keys': 'call',
   '/usage': 'call',
+  '/group-status': 'call',
   '/subscriptions': 'wallet',
   '/purchase': 'wallet',
   '/orders': 'wallet',

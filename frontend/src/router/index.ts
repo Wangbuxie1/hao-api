@@ -514,6 +514,17 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/group-status',
+    name: 'GroupStatus',
+    component: () => import('@/views/user/GroupStatusView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Group Status',
+      titleKey: 'hao.nav.groupStatus'
+    }
+  },
+  {
     path: '/monitor',
     name: 'ChannelStatus',
     component: () => import('@/views/user/ChannelStatusView.vue'),
