@@ -54,6 +54,9 @@
             </span>
           </HelpTooltip>
         </p>
+        <p v-if="statsCacheRate !== null" class="mt-0.5 text-xs font-medium text-sky-600" data-test="stats-cache-rate">
+          {{ t('hao.page.cacheRate') }} {{ formatCacheHitRate(statsCacheRate) }}
+        </p>
       </div>
     </div>
     <div class="card p-4 flex items-center gap-3">
@@ -93,6 +96,7 @@ import type { AdminUsageStatsResponse } from '@/api/admin/usage'
 import type { UsageStatsResponse } from '@/types'
 import Icon from '@/components/icons/Icon.vue'
 import HelpTooltip from '@/components/common/HelpTooltip.vue'
+import { cacheHitRate, formatCacheHitRate } from '@/utils/cacheHitRate'
 
 const props = withDefaults(defineProps<{
   stats: (AdminUsageStatsResponse | UsageStatsResponse) | null
@@ -110,6 +114,15 @@ const totalAccountCost = computed(() => {
   return stats?.total_account_cost ?? null
 })
 const showAccountCost = computed(() => props.showAccountCost)
+
+// 豪API 二开：所选时间范围内的整体缓存命中率
+const statsCacheRate = computed(() =>
+  cacheHitRate(
+    props.stats?.total_input_tokens,
+    props.stats?.total_cache_read_tokens,
+    props.stats?.total_cache_creation_tokens
+  )
+)
 const strikeStandardCost = computed(() => props.strikeStandardCost)
 
 const formatDuration = (ms: number) =>

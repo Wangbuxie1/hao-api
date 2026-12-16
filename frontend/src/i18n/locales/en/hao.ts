@@ -53,6 +53,7 @@ export default {
       purchaseSub: 'Pick an amount or a plan. It is added as soon as payment goes through.',
       usageTitle: 'Usage',
       usageSub: 'Every call, what it used and what it cost.',
+      cacheRate: 'Cache hit rate',
       subsTitle: 'My subscriptions',
       subsSub: 'See how much of each plan you have used and when it ends.',
       ordersTitle: 'My orders',

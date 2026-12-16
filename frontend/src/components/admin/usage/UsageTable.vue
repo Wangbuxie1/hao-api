@@ -219,6 +219,18 @@
           </div>
         </template>
 
+        <template #cell-cache_rate="{ row }">
+          <span
+            v-if="!isImageUsage(row) && cacheHitRate(row.input_tokens, row.cache_read_tokens, row.cache_creation_tokens) !== null"
+            class="hao-cache-rate"
+            :class="cacheRateTone(cacheHitRate(row.input_tokens, row.cache_read_tokens, row.cache_creation_tokens))"
+            data-test="cache-rate"
+          >
+            {{ formatCacheHitRate(cacheHitRate(row.input_tokens, row.cache_read_tokens, row.cache_creation_tokens)) }}
+          </span>
+          <span v-else class="text-sm text-gray-400 dark:text-dark-500">—</span>
+        </template>
+
         <template #cell-cost="{ row }">
           <div class="text-sm">
             <div class="flex items-center gap-1.5">
@@ -566,6 +578,7 @@ import { useAppStore } from '@/stores/app'
 import { formatDateTime, formatReasoningEffort, reasoningEffortValuesEqual } from '@/utils/format'
 import { getTooltipPosition } from '@/utils/floatingPanel'
 import { formatCacheTokens, formatMultiplier } from '@/utils/formatters'
+import { cacheHitRate, formatCacheHitRate } from '@/utils/cacheHitRate'
 import { formatTokenPricePerMillion } from '@/utils/usagePricing'
 import { getUsageServiceTierLabel } from '@/utils/usageServiceTier'
 import { resolveUsageRequestType } from '@/utils/usageRequestType'
@@ -615,6 +628,14 @@ import Icon from '@/components/icons/Icon.vue'
 import { fetchBatch, getEntry } from '@/utils/ipGeoLookup'
 import type { AdminUsageLog } from '@/types'
 import type { Column } from '@/components/common/types'
+
+// 豪API 二开：缓存命中率着色
+const cacheRateTone = (rate: number | null) => {
+  if (rate === null) return ''
+  if (rate >= 0.7) return 'is-high'
+  if (rate >= 0.3) return 'is-mid'
+  return 'is-low'
+}
 
 interface Props {
   data: AdminUsageLog[]
@@ -831,3 +852,19 @@ const hideTokenTooltip = () => {
   tokenTooltipData.value = null
 }
 </script>
+
+<style scoped>
+/* 豪API 二开：缓存命中率小胶囊 */
+.hao-cache-rate {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hao-cache-rate.is-high { color: #1a7f37; background: #e8f7ec; }
+.hao-cache-rate.is-mid { color: #0071e3; background: #e8f2fd; }
+.hao-cache-rate.is-low { color: #6e6e73; background: #f2f2f4; }
+</style>

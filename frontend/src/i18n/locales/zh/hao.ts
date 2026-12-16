@@ -53,6 +53,7 @@ export default {
       purchaseSub: '选好金额或套餐，付款成功后自动到账。',
       usageTitle: '使用记录',
       usageSub: '每一次调用用了多少、花了多少，都记在这里。',
+      cacheRate: '缓存命中率',
       subsTitle: '我的订阅',
       subsSub: '每个套餐用了多少、什么时候到期，一眼看清。',
       ordersTitle: '我的订单',
