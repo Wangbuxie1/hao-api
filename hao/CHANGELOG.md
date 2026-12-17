@@ -12,6 +12,14 @@
 | 4 | 注册页和邮箱验证页：同一套左右分栏外观，密码强度、两次密码打勾、选填码折叠；三个登录类页面共用一份表单样式 | `frontend/src/views/auth/RegisterView.vue`、`frontend/src/views/auth/EmailVerifyView.vue`、`frontend/src/components/hao/HaoEye.vue`、`frontend/src/components/hao/hao-auth-form.css` |
 | 5 | 用户首页：问候、黑卡钱包、今天、用量趋势、模型分布、各平台额度、累计、最近调用、快捷入口；新用户显示三步开始 | `frontend/src/views/user/DashboardView.vue`、`frontend/src/components/hao/HaoCount.vue`、`frontend/src/components/hao/dashboard/HaoTrendChart.vue` |
 | 6 | 左侧菜单：普通用户的菜单按“调用、钱包、账户、更多”分组显示 | `frontend/src/components/layout/AppSidebar.vue` |
+| 7 | 用户端统一外观：品牌蓝、苹果风卡片按钮表格、页面大标题组件；菜单去掉批量生图、可用渠道、渠道状态 | `frontend/src/components/hao/HaoPageHead.vue`、`frontend/src/style.css`、`frontend/src/components/layout/AppSidebar.vue` |
+| 8 | API 密钥页新外观，表格改良，去掉表格上方的概览条 | `frontend/src/views/user/KeysView.vue` |
+| 9 | 充值、使用记录、我的订阅、我的订单、兑换、邀请返利、个人资料：豪API 新外观 | `frontend/src/views/user/*View.vue` |
+| 10 | 使用记录：显示缓存命中率 | `frontend/src/components/admin/usage/UsageTable.vue` 等 |
+| 11 | 分组状态页：每个分组最近 90 分钟的可用率、缓存命中、首字时间和时间线 | `frontend/src/views/user/GroupStatusView.vue` |
+| 12 | API 密钥选分组时，每一行显示分组状态、可用率、缓存命中、首字和时间线 | `frontend/src/components/common/GroupOptionItem.vue`、`frontend/src/composables/useGroupLiveStatus.ts` |
+| 13 | 使用记录：超过长上下文阈值的请求在 Token 列显示“长上下文”标签 | `frontend/src/components/admin/usage/UsageTable.vue` |
+| 14 | 无限画布：内置开源项目 infinite-canvas，挂在 `/studio/`，侧边栏加“无限画布”入口页，一键把密钥带进画布 | `canvas/`、`frontend/src/views/user/InfiniteCanvasView.vue`、`backend/internal/web/embed_on.go`、`backend/internal/server/middleware/security_headers.go`、`Dockerfile`、`Makefile` |
 
 ## 部署提示
 
@@ -75,3 +83,14 @@
 - 菜单项、顺序、显示开关和简洁模式规则都没动；某一组的项全部被隐藏时，这个组标题也不显示。
 - 菜单收起时，组标题变成一条细线。
 - 管理员菜单不变。
+
+## 无限画布说明（步骤 14）
+
+- 画布源码在 `canvas/`，来自 [basketikun/infinite-canvas](https://github.com/basketikun/infinite-canvas)（MIT 协议，`canvas/LICENSE` 保留）。改了哪些地方见 `canvas/HAO_CHANGES.md`。
+- 用 Docker 构建时会自动把画布一起打包，不用额外操作。
+- 手动构建：先 `make build-canvas`（需要 Node 22 以上），再照常构建后端；`make build` 已经包含这一步。
+- 用户登录后，在左侧菜单“无限画布”里选一个密钥，点“进入画布”，新窗口打开 `/studio/`，本站接口和密钥会自动填好，并读取这个密钥能用的模型。
+- 也可以直接打开 `你的网址/studio/`，在画布的设置里手动填接口地址和密钥。
+- 生图需要密钥所在分组里有图片模型（比如 gpt-image 系列）；对话用的是 `/v1/chat/completions` 或 `/v1/responses`。
+- 画布原来的赞助商渠道已去掉，“推荐渠道”只留本站。
+- 密钥只经过浏览器本地存储交给画布，两分钟内有效，读完立即删除，不经过后端。

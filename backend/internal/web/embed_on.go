@@ -128,11 +128,15 @@ const canvasDir = "studio"
 // serveCanvas 处理 /studio 下的请求：静态文件照常返回，其余路径都交给画布自己的
 // index.html（画布是单页应用，自己处理路由）。画布没打包进来时返回 false，交回原来的流程。
 func (s *FrontendServer) serveCanvas(c *gin.Context, path string) bool {
+	return serveCanvasFrom(c, s.distFS, path)
+}
+
+func serveCanvasFrom(c *gin.Context, distFS fs.FS, path string) bool {
 	prefix := middleware.CanvasPathPrefix
 	if path != prefix && !strings.HasPrefix(path, prefix+"/") {
 		return false
 	}
-	if !s.fileExists(canvasDir + "/index.html") {
+	if !isRegularFile(distFS, canvasDir+"/index.html") {
 		return false
 	}
 	if path == prefix {
@@ -147,14 +151,14 @@ func (s *FrontendServer) serveCanvas(c *gin.Context, path string) bool {
 
 	rel := strings.TrimPrefix(filepath.ToSlash(filepath.Clean("/"+strings.TrimPrefix(path, prefix+"/"))), "/")
 	cleanPath := canvasDir + "/" + rel
-	if rel != "" && rel != "index.html" && s.isRegularFile(cleanPath) {
+	if rel != "" && rel != "index.html" && isRegularFile(distFS, cleanPath) {
 		applyStaticAssetCacheHeaders(c.Writer.Header(), strings.TrimPrefix(cleanPath, canvasDir+"/"))
-		c.FileFromFS(cleanPath, http.FS(s.distFS))
+		c.FileFromFS(cleanPath, http.FS(distFS))
 		c.Abort()
 		return true
 	}
 
-	file, err := s.distFS.Open(canvasDir + "/index.html")
+	file, err := distFS.Open(canvasDir + "/index.html")
 	if err != nil {
 		return false
 	}
@@ -170,8 +174,8 @@ func (s *FrontendServer) serveCanvas(c *gin.Context, path string) bool {
 	return true
 }
 
-func (s *FrontendServer) isRegularFile(path string) bool {
-	info, err := fs.Stat(s.distFS, path)
+func isRegularFile(fsys fs.FS, path string) bool {
+	info, err := fs.Stat(fsys, path)
 	return err == nil && !info.IsDir()
 }
 
@@ -378,6 +382,10 @@ func ServeEmbeddedFrontend() gin.HandlerFunc {
 
 		if shouldBypassEmbeddedFrontend(path) {
 			c.Next()
+			return
+		}
+
+		if serveCanvasFrom(c, distFS, path) {
 			return
 		}
 
