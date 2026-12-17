@@ -94,6 +94,11 @@ func (s *FrontendServer) Middleware() gin.HandlerFunc {
 			return
 		}
 
+		// 豪API：内置无限画布（独立构建，放在 dist/studio/ 下）
+		if s.serveCanvas(c, path) {
+			return
+		}
+
 		cleanPath := strings.TrimPrefix(path, "/")
 		if cleanPath == "" {
 			cleanPath = "index.html"
@@ -115,6 +120,59 @@ func (s *FrontendServer) Middleware() gin.HandlerFunc {
 		s.fileServer.ServeHTTP(c.Writer, c.Request)
 		c.Abort()
 	}
+}
+
+// canvasDir 是无限画布在 dist 里的目录，对应访问前缀 middleware.CanvasPathPrefix。
+const canvasDir = "studio"
+
+// serveCanvas 处理 /studio 下的请求：静态文件照常返回，其余路径都交给画布自己的
+// index.html（画布是单页应用，自己处理路由）。画布没打包进来时返回 false，交回原来的流程。
+func (s *FrontendServer) serveCanvas(c *gin.Context, path string) bool {
+	prefix := middleware.CanvasPathPrefix
+	if path != prefix && !strings.HasPrefix(path, prefix+"/") {
+		return false
+	}
+	if !s.fileExists(canvasDir + "/index.html") {
+		return false
+	}
+	if path == prefix {
+		target := prefix + "/"
+		if c.Request.URL.RawQuery != "" {
+			target += "?" + c.Request.URL.RawQuery
+		}
+		c.Redirect(http.StatusMovedPermanently, target)
+		c.Abort()
+		return true
+	}
+
+	rel := strings.TrimPrefix(filepath.ToSlash(filepath.Clean("/"+strings.TrimPrefix(path, prefix+"/"))), "/")
+	cleanPath := canvasDir + "/" + rel
+	if rel != "" && rel != "index.html" && s.isRegularFile(cleanPath) {
+		applyStaticAssetCacheHeaders(c.Writer.Header(), strings.TrimPrefix(cleanPath, canvasDir+"/"))
+		c.FileFromFS(cleanPath, http.FS(s.distFS))
+		c.Abort()
+		return true
+	}
+
+	file, err := s.distFS.Open(canvasDir + "/index.html")
+	if err != nil {
+		return false
+	}
+	defer func() { _ = file.Close() }()
+	content, err := io.ReadAll(file)
+	if err != nil {
+		return false
+	}
+	content = replaceNoncePlaceholder(content, middleware.GetNonceFromContext(c))
+	applyHTMLNoCacheHeaders(c.Writer.Header())
+	c.Data(http.StatusOK, "text/html; charset=utf-8", content)
+	c.Abort()
+	return true
+}
+
+func (s *FrontendServer) isRegularFile(path string) bool {
+	info, err := fs.Stat(s.distFS, path)
+	return err == nil && !info.IsDir()
 }
 
 func (s *FrontendServer) fileExists(path string) bool {

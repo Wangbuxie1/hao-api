@@ -1,4 +1,4 @@
-.PHONY: build build-backend build-frontend test test-backend test-frontend test-frontend-critical
+.PHONY: build build-backend build-frontend build-canvas test test-backend test-frontend test-frontend-critical
 
 FRONTEND_CRITICAL_VITEST := \
 	src/i18n/__tests__/localeKeyCompleteness.spec.ts \
@@ -34,7 +34,7 @@ FRONTEND_CRITICAL_VITEST := \
 	src/components/admin/channel/__tests__/PricingEntryCard.modelDefaultPrice.spec.ts
 
 # 一键编译前后端
-build: build-backend build-frontend
+build: build-backend build-frontend build-canvas
 
 # 编译后端（复用 backend/Makefile）
 build-backend:
@@ -43,6 +43,12 @@ build-backend:
 # 编译前端（需要已安装依赖）
 build-frontend:
 	@pnpm --dir frontend run build
+
+# 豪API：内置无限画布，构建到后端 dist/studio/（要在 build-frontend 之后跑，前端构建会清空 dist）
+build-canvas:
+	@cd canvas && pnpm install --frozen-lockfile --filter "@infinite-canvas/web..."
+	@cd canvas && VITE_BASE=/studio/ pnpm --filter @infinite-canvas/web build
+	@rm -rf backend/internal/web/dist/studio && cp -r canvas/apps/web/dist backend/internal/web/dist/studio
 
 # 运行测试（后端 + 前端）
 test: test-backend test-frontend

@@ -10,6 +10,8 @@
 # Documentation
 *.md
 !deploy/DOCKER.md
+# 内置无限画布构建时要读它自己的更新记录
+!canvas/CHANGELOG.md
 docs/
 # admin-compliance gate (LegalDocumentView.vue) build-time imports
 # docs/legal/*.md?raw into the frontend bundle; keep that subtree in the
@@ -34,6 +36,10 @@ build/
 # Node modules (will be installed in container)
 frontend/node_modules/
 node_modules/
+# 豪API：内置无限画布的依赖和构建产物都在容器里重新生成
+canvas/node_modules/
+canvas/*/*/node_modules/
+canvas/*/*/dist/
 
 # Go build cache (will be built in container)
 backend/vendor/

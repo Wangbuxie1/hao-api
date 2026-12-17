@@ -622,6 +622,22 @@ const SignalIcon = {
     )
 }
 
+// 豪API 二开：无限画布入口图标（画板 + 小星光）
+const CanvasIcon = {
+  render: () =>
+    h(
+      'svg',
+      { fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', 'stroke-width': '1.5' },
+      [
+        h('path', {
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          d: 'M3.75 6.75A2.25 2.25 0 016 4.5h7.5M20.25 11.25v6A2.25 2.25 0 0118 19.5H6a2.25 2.25 0 01-2.25-2.25v-3m0 0l4.5-4.5 3.75 3.75 2.25-2.25 3 3M18 2.25l.53 1.47 1.47.53-1.47.53L18 6.25l-.53-1.47-1.47-.53 1.47-.53L18 2.25z'
+        })
+      ]
+    )
+}
+
 const ShieldIcon = {
   render: () =>
     h(
@@ -711,6 +727,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
     { path: '/group-status', label: t('hao.nav.groupStatus'), icon: SignalIcon, featureFlag: flagChannelMonitor },
+    { path: '/canvas', label: t('hao.nav.canvas'), icon: CanvasIcon },
     { path: '/subscriptions', label: t('nav.mySubscriptions'), icon: CreditCardIcon, hideInSimpleMode: true, featureFlag: flagSubscription },
     { path: '/purchase', label: purchaseNavLabel.value, icon: RechargeSubscriptionIcon, hideInSimpleMode: true, featureFlag: flagPayment },
     { path: '/orders', label: t('nav.myOrders'), icon: OrderListIcon, hideInSimpleMode: true, featureFlag: flagPayment },
@@ -743,6 +760,7 @@ const USER_NAV_GROUPS: Record<string, UserNavGroup> = {
   '/keys': 'call',
   '/usage': 'call',
   '/group-status': 'call',
+  '/canvas': 'call',
   '/subscriptions': 'wallet',
   '/purchase': 'wallet',
   '/orders': 'wallet',

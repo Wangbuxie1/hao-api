@@ -44,6 +44,24 @@ COPY docs/legal/ /app/docs/legal/
 RUN pnpm run build
 
 # -----------------------------------------------------------------------------
+# Stage 1b: Infinite Canvas Builder（豪API 二开）
+# -----------------------------------------------------------------------------
+# 内置的无限画布（canvas/，来自开源项目 infinite-canvas）是独立的 React 应用，
+# 用它自己锁定的 pnpm 版本单独构建，挂在 /studio/ 下，再放进后端的 dist/studio/。
+FROM --platform=${BUILDPLATFORM} ${NODE_IMAGE} AS canvas-builder
+ARG NPM_CONFIG_REGISTRY
+
+WORKDIR /app/canvas
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable
+
+COPY canvas/ ./
+RUN --mount=type=cache,id=hao-canvas-pnpm-store,target=/root/.local/share/pnpm/store \
+    if [ -n "${NPM_CONFIG_REGISTRY}" ]; then pnpm config set registry "${NPM_CONFIG_REGISTRY}"; fi && \
+    pnpm install --frozen-lockfile --filter "@infinite-canvas/web..."
+RUN VITE_BASE=/studio/ pnpm --filter @infinite-canvas/web build
+
+# -----------------------------------------------------------------------------
 # Stage 2: Backend Builder
 # -----------------------------------------------------------------------------
 # --platform=$BUILDPLATFORM: run the Go toolchain on the native host arch and
@@ -82,6 +100,8 @@ COPY backend/ ./
 
 # Copy frontend dist from previous stage (must be after backend copy to avoid being overwritten)
 COPY --from=frontend-builder /app/backend/internal/web/dist ./internal/web/dist
+# 无限画布放在 dist/studio/，由后端在 /studio/ 提供
+COPY --from=canvas-builder /app/canvas/apps/web/dist ./internal/web/dist/studio
 
 # Build the binary (BuildType=release for CI builds, embed frontend)
 # Version precedence: build arg VERSION > exact git tag > cmd/server/VERSION

@@ -135,6 +135,12 @@ func SecurityHeaders(cfg config.CSPConfig, getFrameSrcOrigins func() []string) g
 			return
 		}
 
+		if isCanvasPath(c) {
+			// 豪API：无限画布（/studio/）是独立的 React 应用，要用 WebAssembly、
+			// blob 媒体和用户自己配置的接口地址，给它单独一套策略。
+			finalPolicy = CanvasCSPPolicy
+		}
+
 		if cfg.Enabled {
 			// Generate nonce for this request
 			nonce, err := GenerateNonce()
@@ -149,6 +155,30 @@ func SecurityHeaders(cfg config.CSPConfig, getFrameSrcOrigins func() []string) g
 		}
 		c.Next()
 	}
+}
+
+// CanvasPathPrefix 是内置无限画布的访问前缀。
+const CanvasPathPrefix = "/studio"
+
+// CanvasCSPPolicy 是无限画布页面的 CSP。脚本仍只允许本站和 nonce，
+// 另外放开 WebAssembly、blob 媒体与 worker，以及画布直连的模型接口（https）和本机代理。
+const CanvasCSPPolicy = "default-src 'self'; " +
+	"script-src 'self' " + NonceTemplate + " 'wasm-unsafe-eval'; " +
+	"worker-src 'self' blob:; " +
+	"style-src 'self' 'unsafe-inline'; " +
+	"img-src 'self' data: blob: https:; " +
+	"media-src 'self' data: blob: https:; " +
+	"font-src 'self' data:; " +
+	"connect-src 'self' data: blob: https: http://127.0.0.1:* http://localhost:*; " +
+	"frame-src 'self' blob:; " +
+	"frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+func isCanvasPath(c *gin.Context) bool {
+	if c == nil || c.Request == nil || c.Request.URL == nil {
+		return false
+	}
+	path := c.Request.URL.Path
+	return path == CanvasPathPrefix || strings.HasPrefix(path, CanvasPathPrefix+"/")
 }
 
 func isAPIRoutePath(c *gin.Context) bool {
