@@ -196,7 +196,7 @@ describe('admin UsageTable tooltip', () => {
 
   it.each([
     ['en', 'Long context', 'Long-context pricing was applied. Input and output rates depend on the pricing tier, not a uniform multiplier.'],
-    ['zh', '长上下文', '已应用长上下文计费。输入和输出费率取决于定价档位，并非统一倍率。'],
+    ['zh', '长上下文', '这次请求的上下文超过了模型的长上下文门槛，已按长上下文价格计费，输入和输出单价都按更高的档位算。'],
   ] as const)('marks only applied long-context billing with localized text in %s', (language, label, tooltip) => {
     locale = language
     const wrapper = mount(UsageTable, {

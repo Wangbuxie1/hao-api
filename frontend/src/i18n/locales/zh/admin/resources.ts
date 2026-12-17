@@ -532,7 +532,7 @@ export default {
       inputCost: '输入费用',
       outputCost: '输出费用',
       longContext: '长上下文',
-      longContextPricingTooltip: '已应用长上下文计费。输入和输出费率取决于定价档位，并非统一倍率。',
+      longContextPricingTooltip: '这次请求的上下文超过了模型的长上下文门槛，已按长上下文价格计费，输入和输出单价都按更高的档位算。',
       cacheCreationCost: '缓存创建费用',
       cacheReadCost: '缓存读取费用',
       inputTokens: '输入 Token',

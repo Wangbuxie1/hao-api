@@ -166,6 +166,12 @@
             </svg>
             <span class="font-medium text-gray-900 dark:text-white">{{ row.image_count }}{{ t('usage.imageUnit') }}</span>
             <span class="text-gray-400">({{ formatImageBillingSize(row, t) }})</span>
+            <span
+              v-if="row.long_context_billing_applied"
+              data-testid="long-context-billing-marker"
+              :title="t('admin.usage.longContextPricingTooltip')"
+              class="hao-longctx"
+            >{{ t('admin.usage.longContext') }}</span>
           </div>
           <!-- Token 请求 -->
           <div v-else class="flex items-center gap-1.5">
@@ -179,6 +185,13 @@
                   <Icon name="arrowUp" size="sm" class="h-3.5 w-3.5 text-violet-500" />
                   <span class="font-medium text-gray-900 dark:text-white">{{ row.output_tokens?.toLocaleString() || 0 }}</span>
                 </div>
+                <!-- 豪API 二开：长上下文标记放到 Token 这一列，用户一眼能看到 -->
+                <span
+                  v-if="row.long_context_billing_applied"
+                  data-testid="long-context-billing-marker"
+                  :title="t('admin.usage.longContextPricingTooltip')"
+                  class="hao-longctx"
+                >{{ t('admin.usage.longContext') }}</span>
               </div>
               <div v-if="row.cache_read_tokens > 0 || row.cache_creation_tokens > 0" class="flex items-center gap-2">
                 <div v-if="row.cache_read_tokens > 0" class="inline-flex items-center gap-1">
@@ -235,12 +248,6 @@
           <div class="text-sm">
             <div class="flex items-center gap-1.5">
               <span class="font-medium text-green-600 dark:text-green-400">${{ row.actual_cost?.toFixed(6) || '0.000000' }}</span>
-              <span
-                v-if="row.long_context_billing_applied"
-                data-testid="long-context-billing-marker"
-                :title="t('admin.usage.longContextPricingTooltip')"
-                class="inline-flex items-center rounded px-1 py-px text-[10px] font-semibold leading-tight bg-amber-100 text-amber-700 ring-1 ring-inset ring-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:ring-amber-500/30"
-              >{{ t('admin.usage.longContext') }}</span>
               <!-- Cost Detail Tooltip -->
               <div
                 class="group relative"
@@ -855,6 +862,28 @@ const hideTokenTooltip = () => {
 
 <style scoped>
 /* 豪API 二开：缓存命中率小胶囊 */
+.hao-longctx {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: help;
+  color: #fff;
+  background: linear-gradient(135deg, #ff9f0a, #ff6b00);
+  box-shadow: 0 1px 3px rgba(255, 107, 0, 0.3);
+}
+.hao-longctx::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
 .hao-cache-rate {
   display: inline-flex;
   align-items: center;
