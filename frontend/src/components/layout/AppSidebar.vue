@@ -623,6 +623,21 @@ const SignalIcon = {
 }
 
 // 豪API 二开：无限画布入口图标（画板 + 小星光）
+const PlazaIcon = {
+  render: () =>
+    h(
+      'svg',
+      { fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', 'stroke-width': '1.5' },
+      [
+        h('path', {
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          d: 'M13.5 21v-7.5a.75.75 0 01.75-.75h3a.75.75 0 01.75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349m-16.5 11.65V9.35m0 0a3.001 3.001 0 003.75-.615A2.993 2.993 0 009.75 9.75c.896 0 1.7-.393 2.25-1.016a2.993 2.993 0 002.25 1.016c.896 0 1.7-.393 2.25-1.016a3.001 3.001 0 003.75.614m-16.5 0a3.004 3.004 0 01-.621-4.72L4.318 3.44A1.5 1.5 0 015.378 3h13.243a1.5 1.5 0 011.06.44l1.19 1.189a3 3 0 01-.621 4.72m-13.5 8.65h3.75a.75.75 0 00.75-.75V13.5a.75.75 0 00-.75-.75H6.75a.75.75 0 00-.75.75v3.75c0 .415.336.75.75.75z'
+        })
+      ]
+    )
+}
+
 const CanvasIcon = {
   render: () =>
     h(
@@ -692,6 +707,7 @@ const ChevronDownIcon = {
 // which handles the opt-in vs opt-out fallback when settings haven't loaded
 // yet. Admin-only flags (not in public settings) stay inline below.
 const flagChannelMonitor = makeSidebarFlag(FeatureFlags.channelMonitor)
+const flagModelPlaza = makeSidebarFlag(FeatureFlags.modelPlaza)
 const flagPayment = makeSidebarFlag(FeatureFlags.payment)
 const flagSubscription = makeSidebarFlag(FeatureFlags.subscription)
 
@@ -727,6 +743,7 @@ function buildSelfNavItems(withDashboard: boolean): NavItem[] {
     { path: '/keys', label: t('nav.apiKeys'), icon: KeyIcon },
     { path: '/usage', label: t('nav.usage'), icon: ChartIcon, hideInSimpleMode: true },
     { path: '/group-status', label: t('hao.nav.groupStatus'), icon: SignalIcon, featureFlag: flagChannelMonitor },
+    { path: '/model-plaza', label: t('hao.nav.plaza'), icon: PlazaIcon, featureFlag: flagModelPlaza },
     { path: '/canvas', label: t('hao.nav.canvas'), icon: CanvasIcon },
     { path: '/subscriptions', label: t('nav.mySubscriptions'), icon: CreditCardIcon, hideInSimpleMode: true, featureFlag: flagSubscription },
     { path: '/purchase', label: purchaseNavLabel.value, icon: RechargeSubscriptionIcon, hideInSimpleMode: true, featureFlag: flagPayment },
@@ -760,6 +777,7 @@ const USER_NAV_GROUPS: Record<string, UserNavGroup> = {
   '/keys': 'call',
   '/usage': 'call',
   '/group-status': 'call',
+  '/model-plaza': 'call',
   '/canvas': 'call',
   '/subscriptions': 'wallet',
   '/purchase': 'wallet',
