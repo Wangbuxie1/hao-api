@@ -655,7 +655,6 @@ onBeforeUnmount(() => {
   --blue: #0071e3;
   --green: #248a3d;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  max-width: 1240px;
   color: var(--ink);
 }
 :global(html.dark) .hao-dash {
@@ -811,7 +810,16 @@ h3 {
   gap: 20px;
 }
 .r1 {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  /* 黑卡最宽 520，右侧卡片吃掉剩下的宽度，大屏不再留空 */
+  grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+}
+.r1 > .card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+}
+.r1 > .card > .steps3 {
+  flex: 1;
 }
 .r2,
 .r3,
@@ -1005,6 +1013,16 @@ h3 {
 .steps3 {
   display: grid;
   gap: 12px;
+}
+/* 卡片够宽时三步横排，按钮和地址对齐到底部 */
+@container (min-width: 760px) {
+  .steps3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .s3 > .btn,
+  .s3 > .code {
+    margin-top: auto;
+  }
 }
 .s3 {
   display: flex;
@@ -1232,6 +1250,11 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+/* 快捷入口独占一行时横排 */
+.r4 > .card:only-child .qa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 .hao-dash .qa a {
   display: flex;
